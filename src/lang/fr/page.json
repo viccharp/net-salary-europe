@@ -138,5 +138,17 @@
  [
   ">Price level</button>",
   ">Niveau des prix</button>"
+ ],
+ [
+  "<meta name=\"description\" content=\"Type a net monthly salary. See the gross salary and the total cost for the company in nine European countries.\">",
+  "<meta name=\"description\" content=\"Saisissez un net mensuel. La page affiche le salaire brut et le coût total pour l'entreprise dans neuf pays d'Europe.\">"
+ ],
+ [
+  "<meta property=\"og:description\" content=\"Type a net monthly salary. See the gross salary and the total cost for the company in nine European countries.\">",
+  "<meta property=\"og:description\" content=\"Saisissez un net mensuel. La page affiche le salaire brut et le coût total pour l'entreprise dans neuf pays d'Europe.\">"
+ ],
+ [
+  "<meta property=\"og:title\" content=\"What does a net salary cost in Europe?\">",
+  "<meta property=\"og:title\" content=\"Combien coûte un salaire net en Europe ?\">"
  ]
 ]
