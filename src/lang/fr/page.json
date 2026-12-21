@@ -108,8 +108,8 @@
   "</i>Cotisations patronales</span>"
  ],
  [
-  "<th>Country</th><th class=\"colnet\">Net / month</th><th>Gross / month</th><th>Total cost / month</th><th>Cost ÷ net</th><th style=\"text-align:left\">Split of the total cost</th><th>Checks</th>",
-  "<th>Pays</th><th class=\"colnet\">Net / mois</th><th>Brut / mois</th><th>Coût total / mois</th><th>Coût ÷ net</th><th style=\"text-align:left\">Répartition du coût total</th><th>Confiance</th>"
+  "<th>Country</th><th class=\"colnet\">Net / month</th><th>Gross / month</th><th>Total cost / month</th><th>Cost ÷ net</th><th>Prices, EU = 100</th><th style=\"text-align:left\">Split of the total cost</th><th>Checks</th>",
+  "<th>Pays</th><th class=\"colnet\">Net / mois</th><th>Brut / mois</th><th>Coût total / mois</th><th>Coût ÷ net</th><th>Prix, UE = 100</th><th style=\"text-align:left\">Répartition du coût total</th><th>Confiance</th>"
  ],
  [
   "<p>Everything is computed in this page, on your device. Nothing is sent and nothing is stored.</p>",
@@ -134,5 +134,9 @@
  [
   "<p>Map shapes: Natural Earth (public domain).</p>",
   "<p>Fonds de carte : Natural Earth (domaine public).</p>"
+ ],
+ [
+  ">Price level</button>",
+  ">Niveau des prix</button>"
  ]
 ]
