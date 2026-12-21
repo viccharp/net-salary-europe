@@ -18,7 +18,9 @@
   main { max-width: 1080px; margin: 0 auto; padding: 20px 16px 48px; }
   h1 { font-size: 24px; margin: 0 0 4px; font-weight: 650; }
   .sub { color: var(--ink2); margin: 0 0 16px; }
-  .lang { float: right; font-size: 13px; color: var(--ink2); }
+  .seg.lang { float: right; margin-left: 10px; font-size: 12px; border-radius: 7px; }
+  .seg.lang > * { padding: 3px 9px; color: var(--ink2); text-decoration: none; }
+  .seg.lang > [aria-current] { background: var(--ink); color: #fff; }
   .proto { display: inline-block; font-size: 12px; color: var(--ink2); border: 1px solid var(--border);
     border-radius: 999px; padding: 2px 10px; margin-bottom: 10px; background: var(--surface); }
   .controls { display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: end; margin: 0 0 16px; }
@@ -91,14 +93,18 @@
   .flag { font-size: 11px; color: #9a3d00; border: 1px solid #e7b48f; border-radius: 999px; padding: 1px 7px; margin-left: 8px; white-space: nowrap; }
   #tip .w { color: #9a3d00; margin-top: 4px; }
   .tblwrap { overflow-x: auto; }
-  @media (max-width: 640px) { .hide-s { display: none; } td.barcell { min-width: 90px; } h1 { font-size: 20px; }
-    th, td { padding-left: 5px; padding-right: 5px; } th:first-child, td:first-child { padding-left: 0; white-space: normal; } th:last-child, td:last-child { padding-right: 0; } }
+  .only-s { display: none; }
+  /* Phone: every column stays. The table scrolls sideways inside its card and the country names stay in view. */
+  @media (max-width: 640px) { h1 { font-size: 20px; } .only-s { display: inline; } td.barcell { min-width: 130px; }
+    th, td { padding-left: 6px; padding-right: 6px; }
+    th:first-child, td:first-child { padding-left: 0; position: sticky; left: 0; z-index: 1; background: var(--surface); box-shadow: 1px 0 0 var(--grid); }
+    tbody tr:hover td:first-child, tbody tr.sel td:first-child { background: #f4f8fe; } }
 </style>
 </head>
 <body>
 <script>if (new URLSearchParams(location.search).has("embed")) document.documentElement.classList.add("embed");</script>
 <main>
-  <a class="lang" id="lang" href="fr/">Français</a>
+  <nav class="seg lang" aria-label="Language"><span aria-current="true" title="English">EN</span><a id="lang" href="fr/" hreflang="fr" title="Français">FR</a></nav>
   <span class="proto">Prototype · figures are not for decisions</span>
   <h1>What does a net salary cost in Europe?</h1>
   <p class="sub">Type the net pay that reaches the bank account each month. The map shows what the same net costs in each country.</p>
@@ -149,7 +155,7 @@
 
   <div class="card">
     <h2>Country by country</h2>
-    <p class="note">Each bar is the total cost for the company, split into its four parts. Click a row for the assumptions and the sources.</p>
+    <p class="note">Each bar is the total cost for the company, split into its four parts. Click a row for the assumptions and the sources.<span class="only-s"> Swipe the table sideways to see the bars.</span></p>
     <div class="legend">
       <span><i style="background:var(--net)"></i>Net in the bank account</span>
       <span><i style="background:var(--tax)"></i>Income tax</span>
@@ -157,7 +163,7 @@
       <span><i style="background:var(--er)"></i>Employer contributions</span>
     </div>
     <div class="tblwrap"><table id="tbl">
-      <thead><tr><th>Country</th><th class="colnet">Net<span class="hide-s"> / month</span></th><th>Gross<span class="hide-s"> / month</span></th><th>Total cost<span class="hide-s"> / month</span></th><th class="hide-s">Cost ÷ net</th><th class="hide-s" style="text-align:left">Split of the total cost</th><th class="hide-s">Checks</th></tr></thead>
+      <thead><tr><th>Country</th><th class="colnet">Net / month</th><th>Gross / month</th><th>Total cost / month</th><th>Cost ÷ net</th><th style="text-align:left">Split of the total cost</th><th>Checks</th></tr></thead>
       <tbody id="rows"></tbody>
     </table></div>
   </div>
@@ -1790,15 +1796,15 @@ function render() {
     const c = C[code], x = results[code], tr = el("tr", code === selected ? "sel" : null);
     const name = el("td", null, tx(c.name)); if (under(code, x)) name.appendChild(el("span", "flag", S.underFloor));
     tr.append(name, el("td", "colnet", eur(x.net)), el("td", null, eur(x.gross)), el("td", null, eur(x.cost)));
-    tr.append(el("td", "hide-s", "×" + dec(x.cost / x.net, 2)));
-    const bc = el("td", "barcell hide-s"), bar = el("div", "bar");
+    tr.append(el("td", null, "×" + dec(x.cost / x.net, 2)));
+    const bc = el("td", "barcell"), bar = el("div", "bar");
     bar.style.width = (100 * x.cost / maxCost) + "%";
     for (const [k, col] of [["net", "--net"], ["tax", "--tax"], ["ee", "--ee"], ["er", "--er"]]) {
       if (x[k] <= 0) continue; const s = el("span"); s.style.flex = x[k] + " 0 0"; s.style.background = "var(" + col + ")"; bar.appendChild(s);
     }
     bar.title = S.barTitle(eur(x.net), eur(x.tax), eur(x.ee), eur(x.er));
     bc.appendChild(bar); tr.appendChild(bc);
-    const cf = el("td", "hide-s"); cf.appendChild(el("span", "conf" + (c.confidence === "low" ? " low" : ""), S.conf[c.confidence] || "?")); tr.appendChild(cf);
+    const cf = el("td"); cf.appendChild(el("span", "conf" + (c.confidence === "low" ? " low" : ""), S.conf[c.confidence] || "?")); tr.appendChild(cf);
     tr.addEventListener("click", () => select(code)); tb.appendChild(tr);
   }
   renderDetail();

@@ -18,7 +18,9 @@
   main { max-width: 1080px; margin: 0 auto; padding: 20px 16px 48px; }
   h1 { font-size: 24px; margin: 0 0 4px; font-weight: 650; }
   .sub { color: var(--ink2); margin: 0 0 16px; }
-  .lang { float: right; font-size: 13px; color: var(--ink2); }
+  .seg.lang { float: right; margin-left: 10px; font-size: 12px; border-radius: 7px; }
+  .seg.lang > * { padding: 3px 9px; color: var(--ink2); text-decoration: none; }
+  .seg.lang > [aria-current] { background: var(--ink); color: #fff; }
   .proto { display: inline-block; font-size: 12px; color: var(--ink2); border: 1px solid var(--border);
     border-radius: 999px; padding: 2px 10px; margin-bottom: 10px; background: var(--surface); }
   .controls { display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: end; margin: 0 0 16px; }
@@ -91,14 +93,18 @@
   .flag { font-size: 11px; color: #9a3d00; border: 1px solid #e7b48f; border-radius: 999px; padding: 1px 7px; margin-left: 8px; white-space: nowrap; }
   #tip .w { color: #9a3d00; margin-top: 4px; }
   .tblwrap { overflow-x: auto; }
-  @media (max-width: 640px) { .hide-s { display: none; } td.barcell { min-width: 90px; } h1 { font-size: 20px; }
-    th, td { padding-left: 5px; padding-right: 5px; } th:first-child, td:first-child { padding-left: 0; white-space: normal; } th:last-child, td:last-child { padding-right: 0; } }
+  .only-s { display: none; }
+  /* Phone: every column stays. The table scrolls sideways inside its card and the country names stay in view. */
+  @media (max-width: 640px) { h1 { font-size: 20px; } .only-s { display: inline; } td.barcell { min-width: 130px; }
+    th, td { padding-left: 6px; padding-right: 6px; }
+    th:first-child, td:first-child { padding-left: 0; position: sticky; left: 0; z-index: 1; background: var(--surface); box-shadow: 1px 0 0 var(--grid); }
+    tbody tr:hover td:first-child, tbody tr.sel td:first-child { background: #f4f8fe; } }
 </style>
 </head>
 <body>
 <script>if (new URLSearchParams(location.search).has("embed")) document.documentElement.classList.add("embed");</script>
 <main>
-  <a class="lang" id="lang" href="../">English</a>
+  <nav class="seg lang" aria-label="Langue"><a id="lang" href="../" hreflang="en" title="English">EN</a><span aria-current="true" title="Français">FR</span></nav>
   <span class="proto">Prototype · chiffres indicatifs, à ne pas utiliser pour décider</span>
   <h1>Combien coûte un salaire net en Europe ?</h1>
   <p class="sub">Saisissez un net mensuel après impôt sur le revenu. La carte montre ce que le même net coûte dans chaque pays.</p>
@@ -149,7 +155,7 @@
 
   <div class="card">
     <h2>Pays par pays</h2>
-    <p class="note">Chaque barre représente le coût total pour l'entreprise, réparti en quatre parts. Cliquez sur une ligne pour voir les hypothèses et les sources.</p>
+    <p class="note">Chaque barre représente le coût total pour l'entreprise, réparti en quatre parts. Cliquez sur une ligne pour voir les hypothèses et les sources.<span class="only-s"> Faites glisser le tableau sur le côté pour voir les barres.</span></p>
     <div class="legend">
       <span><i style="background:var(--net)"></i>Net après impôt</span>
       <span><i style="background:var(--tax)"></i>Impôt sur le revenu</span>
@@ -157,7 +163,7 @@
       <span><i style="background:var(--er)"></i>Cotisations patronales</span>
     </div>
     <div class="tblwrap"><table id="tbl">
-      <thead><tr><th>Pays</th><th class="colnet">Net<span class="hide-s"> / mois</span></th><th>Brut<span class="hide-s"> / mois</span></th><th>Coût total<span class="hide-s"> / mois</span></th><th class="hide-s">Coût ÷ net</th><th class="hide-s" style="text-align:left">Répartition du coût total</th><th class="hide-s">Confiance</th></tr></thead>
+      <thead><tr><th>Pays</th><th class="colnet">Net / mois</th><th>Brut / mois</th><th>Coût total / mois</th><th>Coût ÷ net</th><th style="text-align:left">Répartition du coût total</th><th>Confiance</th></tr></thead>
       <tbody id="rows"></tbody>
     </table></div>
   </div>
@@ -1822,15 +1828,15 @@ function render() {
     const c = C[code], x = results[code], tr = el("tr", code === selected ? "sel" : null);
     const name = el("td", null, tx(c.name)); if (under(code, x)) name.appendChild(el("span", "flag", S.underFloor));
     tr.append(name, el("td", "colnet", eur(x.net)), el("td", null, eur(x.gross)), el("td", null, eur(x.cost)));
-    tr.append(el("td", "hide-s", "×" + dec(x.cost / x.net, 2)));
-    const bc = el("td", "barcell hide-s"), bar = el("div", "bar");
+    tr.append(el("td", null, "×" + dec(x.cost / x.net, 2)));
+    const bc = el("td", "barcell"), bar = el("div", "bar");
     bar.style.width = (100 * x.cost / maxCost) + "%";
     for (const [k, col] of [["net", "--net"], ["tax", "--tax"], ["ee", "--ee"], ["er", "--er"]]) {
       if (x[k] <= 0) continue; const s = el("span"); s.style.flex = x[k] + " 0 0"; s.style.background = "var(" + col + ")"; bar.appendChild(s);
     }
     bar.title = S.barTitle(eur(x.net), eur(x.tax), eur(x.ee), eur(x.er));
     bc.appendChild(bar); tr.appendChild(bc);
-    const cf = el("td", "hide-s"); cf.appendChild(el("span", "conf" + (c.confidence === "low" ? " low" : ""), S.conf[c.confidence] || "?")); tr.appendChild(cf);
+    const cf = el("td"); cf.appendChild(el("span", "conf" + (c.confidence === "low" ? " low" : ""), S.conf[c.confidence] || "?")); tr.appendChild(cf);
     tr.addEventListener("click", () => select(code)); tb.appendChild(tr);
   }
   renderDetail();

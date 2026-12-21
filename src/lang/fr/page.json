@@ -8,8 +8,8 @@
   "<title>Combien coûte un salaire net en Europe ?</title>"
  ],
  [
-  "<a class=\"lang\" id=\"lang\" href=\"fr/\">Français</a>",
-  "<a class=\"lang\" id=\"lang\" href=\"../\">English</a>"
+  "<nav class=\"seg lang\" aria-label=\"Language\"><span aria-current=\"true\" title=\"English\">EN</span><a id=\"lang\" href=\"fr/\" hreflang=\"fr\" title=\"Français\">FR</a></nav>",
+  "<nav class=\"seg lang\" aria-label=\"Langue\"><a id=\"lang\" href=\"../\" hreflang=\"en\" title=\"English\">EN</a><span aria-current=\"true\" title=\"Français\">FR</span></nav>"
  ],
  [
   ">Prototype · figures are not for decisions</span>",
@@ -88,8 +88,8 @@
   "<h2>Pays par pays</h2>"
  ],
  [
-  ">Each bar is the total cost for the company, split into its four parts. Click a row for the assumptions and the sources.</p>",
-  ">Chaque barre représente le coût total pour l'entreprise, réparti en quatre parts. Cliquez sur une ligne pour voir les hypothèses et les sources.</p>"
+  ">Each bar is the total cost for the company, split into its four parts. Click a row for the assumptions and the sources.<span class=\"only-s\"> Swipe the table sideways to see the bars.</span></p>",
+  ">Chaque barre représente le coût total pour l'entreprise, réparti en quatre parts. Cliquez sur une ligne pour voir les hypothèses et les sources.<span class=\"only-s\"> Faites glisser le tableau sur le côté pour voir les barres.</span></p>"
  ],
  [
   "</i>Net in the bank account</span>",
@@ -108,8 +108,8 @@
   "</i>Cotisations patronales</span>"
  ],
  [
-  "<th>Country</th><th class=\"colnet\">Net<span class=\"hide-s\"> / month</span></th><th>Gross<span class=\"hide-s\"> / month</span></th><th>Total cost<span class=\"hide-s\"> / month</span></th><th class=\"hide-s\">Cost ÷ net</th><th class=\"hide-s\" style=\"text-align:left\">Split of the total cost</th><th class=\"hide-s\">Checks</th>",
-  "<th>Pays</th><th class=\"colnet\">Net<span class=\"hide-s\"> / mois</span></th><th>Brut<span class=\"hide-s\"> / mois</span></th><th>Coût total<span class=\"hide-s\"> / mois</span></th><th class=\"hide-s\">Coût ÷ net</th><th class=\"hide-s\" style=\"text-align:left\">Répartition du coût total</th><th class=\"hide-s\">Confiance</th>"
+  "<th>Country</th><th class=\"colnet\">Net / month</th><th>Gross / month</th><th>Total cost / month</th><th>Cost ÷ net</th><th style=\"text-align:left\">Split of the total cost</th><th>Checks</th>",
+  "<th>Pays</th><th class=\"colnet\">Net / mois</th><th>Brut / mois</th><th>Coût total / mois</th><th>Coût ÷ net</th><th style=\"text-align:left\">Répartition du coût total</th><th>Confiance</th>"
  ],
  [
   "<p>Everything is computed in this page, on your device. Nothing is sent and nothing is stored.</p>",
