@@ -23,11 +23,11 @@
   // Regeling premiepercentages werknemers- en volksverzekeringen 2026 (Stcrt. 2025-42324).
   var MAX_PREMIELOON = 79409;   // maximum premium wage, also the Zvw ceiling
   var AWF_LOW = 0.0274;         // WW (Awf) low rate, written permanent contract
-  var AOF_SMALL = 0.0627;       // WIA (Aof) low rate, small employer (premium wage under 25 x average)
+  var AOF_SMALL = 0.0627;       // WIA (Aof) low rate, small employer (payroll up to 1 082 500 EUR, 25 x the average premium wage)
   var WKO = 0.0050;             // childcare surcharge (Wko)
-  // Zvw employer levy 2026 = 6.10 % up to 79 409 (KVK "Belastingtarieven 2026").
+  // Zvw employer levy 2026 = 6.10 % up to 79 409 (Stcrt. 2025-38055; KVK "Belastingtarieven 2026").
   var ZVW_ER = 0.0610;
-  // Whk: no single statutory rate. Average 2026 = WGA 0.96 % + ZW-flex 0.56 % (UWV, 2026).
+  // Whk: no single statutory rate. Average 2026 = WGA 0.96 % + ZW-flex 0.56 % (Stcrt. 2025-24033).
   var WHK_AVG = 0.0096 + 0.0056;
 
   function box1(y) {
@@ -57,8 +57,8 @@
       "Annual gross includes the 8 % holiday allowance",
       "Final box 1 tax with general and labour tax credits (no other income)",
       "No employee pension contribution (sector pension excluded)",
-      "Employer: small-employer Aof rate, low Awf rate (permanent contract)",
-      "Whk at the 2026 national average (0.96 % + 0.56 %)",
+      "Employer: small-employer Aof rate (payroll up to 1 082 500 EUR; larger employers pay 1.36 points more), low Awf rate (permanent contract)",
+      "Whk at the 2026 national average (0.96 % + 0.56 %); the real rate depends on sector and employer",
       "Employer premiums capped at the 2026 maximum premium wage 79 409"
     ],
     caveats: [
@@ -66,7 +66,7 @@
       "Most employees are in a sector or company pension fund (often 20-30 % of pensionable pay, shared); excluded here.",
       "Low earners may receive a health-care allowance (zorgtoeslag); not included.",
       "Payroll withholding differs slightly from the final tax; at low wages the gap is refunded after filing.",
-      "2 000 EUR net/month is below the 2026 full-time minimum wage (14.71 EUR/hour, about 2 550 EUR/month at 40 h)."
+      "2 000 EUR net/month is below the full-time minimum wage (14.99 EUR/hour since 1 July 2026, about 2 600 EUR/month at 40 h, before holiday allowance)."
     ],
     sources: [
       { label: "Belastingdienst, Tabel arbeidskorting 2026", url: "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/prive/inkomstenbelasting/heffingskortingen_boxen_tarieven/heffingskortingen/arbeidskorting/tabel-arbeidskorting-2026" },
@@ -74,7 +74,8 @@
       { label: "KVK, Belastingtarieven 2026 (box 1, Zvw 6.10 %, ceiling 79 409)", url: "https://www.kvk.nl/geldzaken/belastingtarieven-2026/" },
       { label: "SZW, Regeling premiepercentages werknemers- en volksverzekeringen 2026, Stcrt. 2025-42324", url: "https://zoek.officielebekendmakingen.nl/stcrt-2025-42324.html" },
       { label: "Belastingdienst, Witte maandloon-tabel and tabel bijzondere beloning 2026", url: "https://download.belastingdienst.nl/belastingdienst/dl/rekenhulpen/loonheffing/2026/v01/pdf/wit_mnd_nl_std_20260101.pdf" },
-      { label: "UWV, werkgeverspremies WGA en Ziektewet 2026", url: "https://www.uwv.nl/nl/nieuws/werkgeverspremies-wga-ziektewet-in-2026-omhoog" }
+      { label: "UWV, Besluit gedifferentieerde premie Whk 2026, Stcrt. 2025-24033", url: "https://zoek.officielebekendmakingen.nl/stcrt-2025-24033.html" },
+      { label: "VWS, Zvw percentages 2026, Stcrt. 2025-38055", url: "https://zoek.officielebekendmakingen.nl/stcrt-2025-38055.html" }
     ],
     compute: function (grossAnnual) {
       var g = Math.max(0, grossAnnual);
@@ -111,7 +112,13 @@
       { grossAnnual: 40000, expectedNetAnnual: 33733.00, expectedEmployerCostAnnual: null, tolerance: 0.01,
         source: "Belastingdienst witte maandloon-tabel 2026, row 3 330.00: 522.25/month x 12" },
       { grossAnnual: 80000, expectedNetAnnual: 53929.04, expectedEmployerCostAnnual: null, tolerance: 0.01,
-        source: "Belastingdienst witte maandloon-tabel 2026, row 6 664.50: 2 172.58/month x 12" }
+        source: "Belastingdienst witte maandloon-tabel 2026, row 6 664.50: 2 172.58/month x 12" },
+      { grossAnnual: 46249, expectedNetAnnual: 37297.00, expectedEmployerCostAnnual: null, tolerance: 0.005,
+        source: "Belastingdienst witte maandloon-tabel 2026, row 3 852.00: 746.00/month x 12" },
+      { grossAnnual: 69028, expectedNetAnnual: 48576.04, expectedEmployerCostAnnual: null, tolerance: 0.005,
+        source: "Belastingdienst witte maandloon-tabel 2026, row 5 751.00: 1 704.33/month x 12" },
+      { grossAnnual: 115278, expectedNetAnnual: 69458.04, expectedEmployerCostAnnual: null, tolerance: 0.005,
+        source: "Belastingdienst witte maandloon-tabel 2026, row 9 603.00: 3 818.33/month x 12" }
     ]
   };
 })(typeof window !== "undefined" ? window : globalThis);
