@@ -162,7 +162,7 @@
   <footer>
     <p>Everything is computed in this page, on your device. Nothing is sent and nothing is stored.</p>
     <p>The euro is the reference. Every conversion, for a country or for the display currency, uses the ECB euro reference rate of one fixed date, shown in each country's details.</p>
-    <p>Living costs are left out unless you set "Cost of living" to "Included". Each country then gets the net that buys what the typed amount buys at average EU prices. The price levels are those of Eurostat for household consumption, rents included, year 2025, EU average = 100. They are national averages. A capital city costs more.</p>
+    <p>Living costs are left out unless you set "Cost of living" to "Included". Each country then gets the net that buys what the typed amount buys at average EU prices. The price levels are those of Eurostat for household consumption, rents included, year 2025, EU average = 100. They are national averages, not city prices. Eurostat states them at the average exchange rates of 2025. For the pound, the franc and the two kronur, the page moves them to the exchange rate it uses. Price changes since 2025 are not included.</p>
     <p>A country is marked when the typed net needs a gross under its full-time wage floor of 2026. The floor and its source are in the country's details.</p>
     <p>Each country's rules, assumptions and sources are listed in its details. "Checks" is my own confidence after comparing with outside references. The rules and the per-country notes are in the <a href="https://github.com/viccharp/net-salary-europe">source repository</a>.</p>
     <p>Map shapes: Natural Earth (public domain).</p>
@@ -187,7 +187,12 @@ const short = v => { const u = v / FX[cur] / 1000; return (u >= 100 ? Math.round
 const nice = v => { const p = Math.pow(10, Math.floor(Math.log10(v))), m = v / p; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p; };
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const REF = /*__REF__*/null;  // price levels (Eurostat) and full-time wage floors, with their sources
-const PRICE = REF.priceLevels.values, FLOOR = REF.wageFloors.values;
+const FLOOR = REF.wageFloors.values;
+// Eurostat states the price level of a year at the average exchange rate of that year. This page converts at a later rate,
+// so each level is moved by the change of the exchange rate since that year.
+const PRICE = {};
+for (const [k, v] of Object.entries(REF.priceLevels.values)) { const c = C[k], y = c && REF.priceLevels.yearAverageRates.values[c.currency];
+  if (c && (c.currency === "EUR" || y)) PRICE[k] = c.currency === "EUR" ? v : v * y * c.eurPerUnit; }
 let metric = "cost", selected = null, results = {}, col = false;  // col: cost of living included
 // A wage floor exists and the gross of this result is under it.
 const under = (code, x) => { const f = FLOOR[code]; return !!(f && f.monthly && x.grossLocal / 12 < f.monthly - 0.5); };
@@ -309,7 +314,7 @@ function renderDetail() {
   d.append(el("h3", null, c.name + " · " + c.city + " · rules of " + c.taxYear));
   const loc = c.currency === "EUR" ? "" : " Local currency: " + c.currency + ", 1 " + c.currency + " = €" + (+c.eurPerUnit.toPrecision(5)) + (c.fxNote ? " (" + c.fxNote + ")." : ".");
   d.append(el("p", "note", "Gross " + eur(x.gross) + ", total cost " + eur(x.cost) + " per month for " + eur(x.net) + " net." + loc));
-  if (col) d.append(el("p", "note", "Prices in " + c.name + " are at " + PRICE[selected] + " (EU average = 100, Eurostat, " + REF.priceLevels.year + "). So " + eur(x.net) +
+  if (col) d.append(el("p", "note", "Prices in " + c.name + " are at " + Math.round(PRICE[selected]) + " (EU average = 100, Eurostat, " + REF.priceLevels.year + (c.currency === "EUR" ? "" : ", moved to the exchange rate of this page") + "). So " + eur(x.net) +
     " net buys there what " + eur(x.net * 100 / PRICE[selected]) + " buys at average EU prices."));
   const f = FLOOR[selected];
   if (f) { const p = el("p", "note", f.monthly ? "Full-time wage floor in 2026: " + eur(f.monthly * c.eurPerUnit) + " gross per month (" + f.basis + ")." +

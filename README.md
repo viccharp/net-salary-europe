@@ -29,7 +29,7 @@ The same net does not buy the same cover. Read the "Traps for a comparison" sect
 
 ## Cost of living and wage floors
 
-- **Cost of living.** With the switch on "Included", the amount you type is a buying power at average EU prices. Each country gets the net that buys the same things: typed amount x price level / 100. The page then shows what that net costs the company. The price levels are those of Eurostat for household final consumption expenditure, rents included, year 2025, EU average = 100.
+- **Cost of living.** With the switch on "Included", the amount you type is a buying power at average EU prices. Each country gets the net that buys the same things: typed amount x price level / 100. The page then shows what that net costs the company. The price levels are those of Eurostat for household final consumption expenditure, rents included, year 2025, EU average = 100. Eurostat states them at the average exchange rates of 2025. For the non-euro countries the page moves them to the exchange rate it uses. Price changes since 2025 are not included.
 - **Wage floors.** A country is marked when the net you type needs a gross under its full-time wage floor of 2026. France, Germany, Spain, the Netherlands and the United Kingdom have a legal minimum wage. For Iceland the floor is the lowest rate of the general SGS and SA collective agreement. Norway, Switzerland (Zurich) and Italy have no general legal minimum in 2026 and are never marked.
 - Both data sets are in `build/reference_data.json`, each value with its source.
 

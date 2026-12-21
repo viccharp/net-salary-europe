@@ -6,21 +6,69 @@
     "source": "Eurostat, purchasing power parities, table prc_ppp_ind_1, indicator PLI_EU27_2020, category E011",
     "url": "https://ec.europa.eu/eurostat/databrowser/view/prc_ppp_ind_1/default/table",
     "read": "2026-12-21 (table updated 2026-12-17)",
-    "values": { "CH": 174.8, "DE": 106.9, "ES": 89.0, "FR": 111.8, "GB": 125.4, "IS": 169.0, "IT": 98.0, "NL": 116.2, "NO": 137.2, "US": 133.3, "JP": 92.1 }
+    "values": { "CH": 174.8, "DE": 106.9, "ES": 89, "FR": 111.8, "GB": 125.4, "IS": 169, "IT": 98, "NL": 116.2, "NO": 137.2, "US": 133.3, "JP": 92.1 },
+    "yearAverageRates": {
+      "what": "Average ECB euro reference rates of 2025, units of currency per euro. Eurostat states the price level of a year at the average exchange rate of that year. The page converts money at a later rate, so it moves each price level by the change of the exchange rate since 2025. Price changes after 2025 are not included.",
+      "source": "European Central Bank, euro foreign exchange reference rates, annual average 2025 (series EXR.A.<currency>.EUR.SP00.A)",
+      "url": "https://data.ecb.europa.eu/data/datasets/EXR",
+      "read": "2026-12-21",
+      "values": { "CHF": 0.93703, "GBP": 0.85679, "NOK": 11.7173, "ISK": 144.657, "USD": 1.12998, "JPY": 169.043 }
+    }
   },
   "wageFloors": {
     "what": "Lowest gross monthly pay of a full-time adult employee in 2026, in local currency. A typed net that needs less gross than this is flagged.",
     "read": "2026-12-21",
     "values": {
-      "DE": { "monthly": 2343, "kind": "law", "basis": "legal minimum wage, second half of 2026, monthly figure of Eurostat (EUR 13.90 an hour)", "url": "https://ec.europa.eu/eurostat/databrowser/view/earn_mw_cur/default/table" },
-      "ES": { "monthly": 1425, "kind": "law", "basis": "legal minimum wage, second half of 2026, monthly figure of Eurostat (14 payments spread over 12 months)", "url": "https://ec.europa.eu/eurostat/databrowser/view/earn_mw_cur/default/table" },
-      "FR": { "monthly": 1867, "kind": "law", "basis": "legal minimum wage (Smic), second half of 2026, monthly figure of Eurostat (35 hours a week)", "url": "https://ec.europa.eu/eurostat/databrowser/view/earn_mw_cur/default/table" },
-      "NL": { "monthly": 2338, "kind": "law", "basis": "legal minimum wage, second half of 2026, monthly figure of Eurostat (36 hours a week; more for a 38 or 40 hour week)", "url": "https://ec.europa.eu/eurostat/databrowser/view/earn_mw_cur/default/table" },
-      "GB": { "monthly": 2065.38, "kind": "law", "basis": "National Living Wage, GBP 12.71 an hour from April 2026, at 37.5 hours a week", "url": "https://www.gov.uk/government/publications/minimum-wage-rates-for-2026" },
-      "IS": { "monthly": 476379, "kind": "agreement", "basis": "lowest starting rate of the general wage table of the SGS and SA collective agreement, April to December 2026. Iceland has no legal minimum wage", "url": "https://www.sgs.is/kjaramal/almennur-vinnumarkadur/kauptaxtar/kauptaxtar-sgs-og-sa/" },
-      "NO": { "kind": "none", "basis": "No general legal minimum wage. Ten sectors have one. The lowest adult rate is NOK 215.29 an hour in hotels and restaurants (November 2026)", "url": "https://www.arbeidstilsynet.no/arbeidsforhold/lonn/minstelonn/" },
-      "CH": { "kind": "none", "basis": "No minimum wage in the canton of Zurich in 2026. The city of Zurich starts one on 1 January 2027, at CHF 23.90 an hour", "url": "https://www.stadt-zuerich.ch/de/lebenslagen/unterstuetzung-und-beratung/finanzielle-unterstuetzung/mindestlohn.html" },
-      "IT": { "kind": "none", "basis": "No legal minimum wage. Collective agreements set the pay scales; they are not in this page" }
+      "DE": {
+        "monthly": 2343,
+        "kind": "law",
+        "basis": "legal minimum wage, second half of 2026, monthly figure of Eurostat (EUR 13.90 an hour)",
+        "url": "https://ec.europa.eu/eurostat/databrowser/view/earn_mw_cur/default/table"
+      },
+      "ES": {
+        "monthly": 1425,
+        "kind": "law",
+        "basis": "legal minimum wage, second half of 2026, monthly figure of Eurostat (14 payments spread over 12 months)",
+        "url": "https://ec.europa.eu/eurostat/databrowser/view/earn_mw_cur/default/table"
+      },
+      "FR": {
+        "monthly": 1867,
+        "kind": "law",
+        "basis": "legal minimum wage (Smic), second half of 2026, monthly figure of Eurostat (35 hours a week)",
+        "url": "https://ec.europa.eu/eurostat/databrowser/view/earn_mw_cur/default/table"
+      },
+      "NL": {
+        "monthly": 2338,
+        "kind": "law",
+        "basis": "legal minimum wage, second half of 2026, monthly figure of Eurostat (36 hours a week; more for a 38 or 40 hour week)",
+        "url": "https://ec.europa.eu/eurostat/databrowser/view/earn_mw_cur/default/table"
+      },
+      "GB": {
+        "monthly": 2065.38,
+        "kind": "law",
+        "basis": "National Living Wage, GBP 12.71 an hour from April 2026, at 37.5 hours a week",
+        "url": "https://www.gov.uk/government/publications/minimum-wage-rates-for-2026"
+      },
+      "IS": {
+        "monthly": 476379,
+        "kind": "agreement",
+        "basis": "lowest starting rate of the general wage table of the SGS and SA collective agreement, April to December 2026. Iceland has no legal minimum wage",
+        "url": "https://www.sgs.is/kjaramal/almennur-vinnumarkadur/kauptaxtar/kauptaxtar-sgs-og-sa/"
+      },
+      "NO": {
+        "kind": "none",
+        "basis": "No general legal minimum wage. Ten sectors have one. The lowest adult rate is NOK 215.29 an hour in hotels and restaurants (November 2026)",
+        "url": "https://www.arbeidstilsynet.no/arbeidsforhold/lonn/minstelonn/"
+      },
+      "CH": {
+        "kind": "none",
+        "basis": "No minimum wage in the canton of Zurich in 2026. The city of Zurich starts one on 1 January 2027, at CHF 23.90 an hour",
+        "url": "https://www.stadt-zuerich.ch/de/lebenslagen/unterstuetzung-und-beratung/finanzielle-unterstuetzung/mindestlohn.html"
+      },
+      "IT": {
+        "kind": "none",
+        "basis": "No legal minimum wage. Collective agreements set the pay scales; they are not in this page"
+      }
     }
   }
 }
