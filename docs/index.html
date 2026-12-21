@@ -221,13 +221,13 @@
   // Grundtarif, contribution band CHF 150 000-200 000 (assumed firm: 20 staff, payroll about CHF 1.5-1.9 M).
   var AHV_ADMIN_RATE_ON_CONTRIB = 0.01;
   // BVG legal minimum 2026: entry threshold, coordination deduction, upper limit, minimum coordinated salary.
-  // Swissmem / PwC 2026; Canton of Zurich HR handbook (26 460 / 22 680).
+  // BSV, "Wichtige Masszahlen im Bereich der beruflichen Vorsorge 2026"; Canton of Zurich HR handbook (26 460 / 22 680).
   var BVG_ENTRY_THRESHOLD = 22680;
   var BVG_COORDINATION = 26460;
   var BVG_UPPER_LIMIT = 90720;
   var BVG_MIN_COORDINATED = 3780;
   // Age credit for ages 25-34: 7 % of coordinated salary (BVG art. 16). Employer pays at least half (BVG art. 66).
-  // Risk and admin premiums are left out, as in the ESTV calculator.
+  // Risk and admin premiums are left out, as in the ESTV calculator. The security fund levy (0.11 %) is left out too.
   var BVG_AGE_CREDIT_25_34 = 0.07;
   var BVG_EMPLOYER_SHARE = 0.5;
 
@@ -248,6 +248,7 @@
   ];
   var FED_FLAT_FROM = 794000;   // from 794 000: 11.5 % of the whole income
   var FED_FLAT_RATE = 0.115;
+  var FED_MIN_TAX = 25;   // DBG art. 36 al. 3: amounts below CHF 25 are not levied (same circular)
   // Federal deductions 2026 (same circular): other professional expenses 3 % of net salary, min 2 000, max 4 000.
   var FED_PROF_RATE = 0.03, FED_PROF_MIN = 2000, FED_PROF_MAX = 4000;
   // Insurance premiums deduction (art. 33 al. 1 let. g): single with pillar 2/3a 1 800, without 2 700.
@@ -278,7 +279,8 @@
     if (income >= FED_FLAT_FROM) return FED_FLAT_RATE * income;
     var row = FED_TARIFF[0];
     for (var i = 0; i < FED_TARIFF.length; i++) if (income >= FED_TARIFF[i][0]) row = FED_TARIFF[i];
-    return row[1] + (income - row[0]) * row[2] / 100;
+    var t = row[1] + (income - row[0]) * row[2] / 100;
+    return t < FED_MIN_TAX ? 0 : t;
   }
 
   function zhSimpleTax(income) {
@@ -302,7 +304,7 @@
     confidence: "medium",
     assumptions: [
       "Swiss citizen or C permit: tax assessed (not withheld), no church tax",
-      "Pension (BVG) at the legal minimum: 7 % of coordinated salary, half each; risk premiums left out",
+      "Pension (BVG) at the legal minimum: 7 % of coordinated salary, half each; risk premiums and the security fund levy (0.11 %) left out",
       "Non-occupational accident 0.4 % (ESTV calculator value); occupational accident 0.12 %",
       "Family fund 1.025 % (FAK Kanton Zürich) + vocational fund 0.1 %, firm with 20 staff",
       "Only flat professional expenses and the flat insurance deduction; no commuting or meal deduction"
@@ -311,7 +313,8 @@
       "Mandatory basic health insurance is paid privately: about CHF 5 500-6 000 per year for an adult in Zurich city (CHF 300 deductible); not deducted here",
       "Real pension plans often go beyond the legal minimum and add risk premiums (often 1-2 % of coordinated salary)",
       "Commuting (public transport pass) and meal deductions would lower the tax slightly",
-      "Wealth tax, church tax and voluntary pillar 3a are not modelled"
+      "Wealth tax, church tax and voluntary pillar 3a are not modelled",
+      "Accident insurance uses office rates (0.52 % for both parts). The average over all sectors is about 1.6 % of insured payroll, so net is lower and employer cost higher in riskier jobs"
     ],
     sources: [
       { label: "ESTV, Rundschreiben 2-215-D-2025: kalte Progression, Tarif und Abzüge 2026", url: "https://www.estv.admin.ch/dam/de/sd-web/vFK3ntWLQ4s4/2-215-D-2025-d.pdf" },
@@ -319,7 +322,7 @@
       { label: "ESTV, Steuerrechner (2026, 8001 Zürich)", url: "https://swisstaxcalculator.estv.admin.ch/#/calculator/income-wealth-tax" },
       { label: "Kanton Zürich, Handbuch Personalrecht: Beiträge an die Sozialversicherungen ab 1.1.2026", url: "https://www.zh.ch/de/arbeiten-beim-kanton/fuer-hr-profis/handbuch-personalrecht/definition/lohn/lohnabzuege/beitraege-an-die-sozialversicherungen.html" },
       { label: "SVA Zürich, Merkblatt Verwaltungskostenbeiträge ab 2026", url: "https://svazurich.ch/content/dam/sva-dokumente/2000_ak/2800_vb/2800_vb1_verwaltungskostenbeitraege_ab_2026.pdf" },
-      { label: "Swissmem, Sozialversicherungsbeiträge 2026", url: "https://www.swissmem.ch/de/wissen/personalwesen/arbeitsrecht/sozialversicherungsbeitraege-2026.html" },
+      { label: "BSV, Wichtige Masszahlen im Bereich der beruflichen Vorsorge 2026", url: "https://www.bsv.admin.ch/dam/de/sd-web/GZplHByBJoFc/Internet_Masszahlenarticles_25_26_d.pdf" },
       { label: "ECB euro foreign exchange reference rates, 18.12.2026", url: "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html" }
     ],
     compute: function (grossAnnual) {
@@ -394,8 +397,8 @@
         source: "ESTV Steuerrechner 2026: contributions 4770+990+360+2224, tax 9889" },
       { grossAnnual: 100000, expectedNetAnnual: 78520, expectedEmployerCostAnnual: null, tolerance: 0.01,
         source: "ESTV Steuerrechner 2026: contributions 5300+1100+400+2574, tax 12106 (ESTV adds 3.5 % pension on salary above 90 720)" },
-      { grossAnnual: 150000, expectedNetAnnual: 111275, expectedEmployerCostAnnual: null, tolerance: 0.015,
-        source: "ESTV Steuerrechner 2026: contributions 7950+1630+593+4324, tax 24228 (ESTV adds 3.5 % pension above 90 720; module uses legal minimum, gap about +1.3 %)" }
+      { grossAnnual: 168193, expectedNetAnnual: 124504, expectedEmployerCostAnnual: null, tolerance: 0.005,
+        source: "ESTV Steuerrechner 2026, taxable income mode (canton 147 907, federal 149 007): tax 30 303; contributions at the legal minimum 13 386" }
     ]
   };
 })(typeof window !== "undefined" ? window : globalThis);
@@ -430,15 +433,16 @@
   // Base for all three: wage subject to pension insurance, capped at BBG_RV_ALV.
   var U1 = 0.021, U2 = 0.0044, U3 = 0.0015;
   // Statutory accident insurance: rate depends on the trade association (BG) and risk class.
-  // Average of the commercial BGs 2024 = 1.09 % of payroll (DGUV, Bilanz 2024). No ceiling applied.
-  var UV_AVG = 0.0109;
+  // Average of the commercial BGs 2025 = 1.08 % of payroll (DGUV, figures 2025). Base capped at UV_CAP (SGB VII section 153).
+  var UV_AVG = 0.0108;
+  var UV_CAP = 120000;   // maximum insured earnings 2026, administration BG (VBG); other BGs 94 920 to 120 000 (DGUV)
   // Mini-job and transition zone (Übergangsbereich), 2026.
   var MINIJOB_LIMIT_M = 603;        // EUR/month (Barmer Rechengrößen 2026)
   var MIDIJOB_UPPER_M = 2000;       // EUR/month (§ 20 Abs. 2 SGB IV)
   var MIDIJOB_F = 0.6619;           // factor F 2026 = 28 % / 42.3 % (Barmer Rechengrößen 2026)
   // Mini-job employer flat rates (§ 249b SGB V, § 172 Abs. 3 SGB VI, § 40a EStG); employee tops
-  // up pension to 18.6 %. U1 of the Minijob-Zentrale: assumption, not verified for 2026.
-  var MINI_KV_ER = 0.13, MINI_RV_ER = 0.15, MINI_TAX_ER = 0.02, MINI_RV_EE = 0.036, MINI_U1 = 0.011;
+  // up pension to 18.6 %. U1 0.8 % and U2 0.22 %: Minijob-Zentrale 2026.
+  var MINI_KV_ER = 0.13, MINI_RV_ER = 0.15, MINI_TAX_ER = 0.02, MINI_RV_EE = 0.036, MINI_U1 = 0.008, MINI_U2 = 0.0022;
 
   // ---- Wage tax 2026 (Programmablaufplan 2026, BMF letter of 12.11.2025) --------------------
   var ANP = 1230;            // Arbeitnehmer-Pauschbetrag (§ 9a EStG)
@@ -488,8 +492,8 @@
       "Tax class I, no church tax, childless (care surcharge 0.6 %)",
       "Statutory health insurance at the 2026 average additional rate 2.9 %",
       "12 equal monthly wages; annual wage tax = assessed tax (single job)",
-      "U1/U2 at Techniker Krankenkasse 2026 rates (2.1 % / 0.44 %)",
-      "Accident insurance at the 2024 average of commercial BGs, 1.09 %",
+      "Employer with 20 employees: U1/U2 at Techniker Krankenkasse 2026 rates (2.1 % / 0.44 %); above 30 employees no U1",
+      "Accident insurance at the 2025 average of commercial BGs, 1.08 %, up to 120 000 EUR",
       "Mini-job and transition zone (below 2 000 EUR/month) simplified"
     ],
     caveats: [
@@ -500,12 +504,13 @@
       "No company pension or collective-agreement items (holiday or Christmas pay are part of the annual gross)."
     ],
     sources: [
-      { label: "BMF, Lohn- und Einkommensteuerrechner 2026, external XML interface (PAP 2026)", url: "https://www.bmf-steuerrechner.de/interface/2026Version1.xhtml" },
-      { label: "BMF, Programmablaufpläne Lohnsteuer 2026 (letter of 12.11.2025)", url: "https://www.haufe.de/steuern/finanzverwaltung/programmablaufplaene-zur-lohnsteuer-ab-2026_164_665400.html" },
+      { label: "BMF, Lohn- und Einkommensteuerrechner 2026", url: "https://www.bmf-steuerrechner.de/bl/bl2026/eingabeformbl2026.xhtml" },
+      { label: "EStG section 32a, income tax tariff from 2026", url: "https://www.gesetze-im-internet.de/estg/__32a.html" },
       { label: "Barmer, Rechengrößen der Sozialversicherung 2026", url: "https://www.barmer.de/firmenkunden/sozialversicherung/beitraege/rechengroessen-1003624" },
       { label: "BMG, durchschnittlicher Zusatzbeitragssatz 2026 = 2.9 % (BAnz AT 10.11.2025 B7)", url: "https://www.bundesanzeiger.de/pub/publication/oUJYVk8GYRXybnb9Y4h/content/oUJYVk8GYRXybnb9Y4h/BAnz%20AT%2010.11.2025%20B7.pdf" },
       { label: "TK, Insolvenzgeldumlage 2026 (0.15 %) and U1/U2 rates 2026", url: "https://www.tk.de/firmenkunden/service/fachthemen/fachthema-beitraege/insolvenzgeldumlage-2047584" },
-      { label: "DGUV, Bilanz 2024: average BG contribution rate 1.09 %", url: "https://www.dguv.de/de/mediencenter/pm/bilanz-2024.jsp" }
+      { label: "TK, Beiträge für Arbeitgeber 2026 (all rates, U1, U2, U3)", url: "https://www.tk.de/resource/blob/2206606/7445181694077ffa3c734446798a01f1/beitragstabelle-2026-data.pdf" },
+      { label: "DGUV, figures 2025: average BG contribution rate 1.08 %", url: "https://dguv.de/de/mediencenter/pm/zahlen-2025.jsp" }
     ],
     compute: function (grossAnnual) {
       var g = Math.max(0, grossAnnual), m = g / 12;
@@ -517,7 +522,7 @@
         var eeRv = g * MINI_RV_EE;
         add("Pension insurance (mini-job top-up)", "employee", eeRv);
         var erItems = [["Health insurance (mini-job flat)", MINI_KV_ER], ["Pension insurance (mini-job flat)", MINI_RV_ER],
-          ["Flat wage tax 2 % (paid by employer)", MINI_TAX_ER], ["U1 sick-pay levy", MINI_U1], ["U2 maternity levy", U2],
+          ["Flat wage tax 2 % (paid by employer)", MINI_TAX_ER], ["U1 sick-pay levy", MINI_U1], ["U2 maternity levy", MINI_U2],
           ["U3 insolvency levy", U3], ["Accident insurance (average)", UV_AVG]];
         erItems.forEach(function (it) { add(it[0], "employer", g * it[1]); er += g * it[1]; });
         ee = eeRv;
@@ -550,7 +555,7 @@
         add("Health insurance", "employer", erAmt.kv);
         add("Long-term care", "employer", erAmt.pv);
         var levies = [["U1 sick-pay levy", rvBase * U1], ["U2 maternity levy", rvBase * U2],
-          ["U3 insolvency levy", rvBase * U3], ["Accident insurance (average)", g * UV_AVG]];
+          ["U3 insolvency levy", rvBase * U3], ["Accident insurance (average)", Math.min(g, UV_CAP) * UV_AVG]];
         levies.forEach(function (it) { add(it[0], "employer", it[1]); });
         er = erAmt.rv + erAmt.alv + erAmt.kv + erAmt.pv + levies.reduce(function (s, it) { return s + it[1]; }, 0);
         var t = wageTax(g);
@@ -570,6 +575,8 @@
     // Expected nets: wage tax + solidarity surcharge from the BMF calculator interface (queried
     // 2026-12-21, LZZ=1, STKL=1, KVZ=2.90, PVZ=1), minus employee contributions at the official
     // 2026 rates and ceilings. 40 000: independent third-party calculator.
+    // 44 700, 66 700 and 111 400: complete Barmer cases, net and employer cost. The Barmer totals 55 258.29 / 82 454.57 / 132 011.62
+    // use U1 1.9 %, U2 0.42 %, U3 0.15 %. They are moved to the rates of this file, and accident insurance is added.
     tests: [
       { grossAnnual: 25000, expectedNetAnnual: 18311.50, expectedEmployerCostAnnual: null, tolerance: 0.01,
         source: "BMF interface 2026: LSt 1 251, Soli 0; SV 21.75 % = 5 437.50" },
@@ -578,7 +585,13 @@
       { grossAnnual: 80000, expectedNetAnnual: 48048.88, expectedEmployerCostAnnual: null, tolerance: 0.01,
         source: "BMF interface 2026: LSt 15 694, Soli 0; SV 16 257.13 (KV/PV capped at 69 750)" },
       { grossAnnual: 150000, expectedNetAnnual: 84850.89, expectedEmployerCostAnnual: null, tolerance: 0.01,
-        source: "BMF interface 2026: LSt 44 193, Soli 2 430.61; SV 18 525.50 (both ceilings)" }
+        source: "BMF interface 2026: LSt 44 193, Soli 2 430.61; SV 18 525.50 (both ceilings)" },
+      { grossAnnual: 44700, expectedNetAnnual: 29479.60, expectedEmployerCostAnnual: 55839.39, tolerance: 0.005,
+        source: "Barmer Sozialversicherungsrechner 2026; cost = Barmer total 55 258.29 moved to U1 2.1 %, U2 0.44 %, plus accident insurance 1.08 %" },
+      { grossAnnual: 66700, expectedNetAnnual: 40937.72, expectedEmployerCostAnnual: 83321.67, tolerance: 0.005,
+        source: "Barmer Sozialversicherungsrechner 2026; cost = Barmer total 82 454.57 moved to U1 2.1 %, U2 0.44 %, plus accident insurance 1.08 %" },
+      { grossAnnual: 111400, expectedNetAnnual: 63985.32, expectedEmployerCostAnnual: 133437.82, tolerance: 0.005,
+        source: "Barmer Sozialversicherungsrechner 2026; cost = Barmer total 132 011.62 moved to U1 2.1 %, U2 0.44 %, plus accident insurance 1.08 %" }
     ]
   };
 })(typeof window !== "undefined" ? window : globalThis);
@@ -607,7 +620,11 @@
     { upTo: 91821.60, rate: 0.0125 },
     { upTo: Infinity, rate: 0.0146 }
   ];
-  var SOLID_EMPLOYEE_SHARE = 0.047 / 0.283; // Split in the same proportion as contingencias comunes (4,70 / 28,30). seg-social.es 2026.
+  var SOLID_EE_BRACKETS = [        // Employee part printed in Orden PJC/297/2026 art. 17.1: 0,19 / 0,21 / 0,24 %.
+    { upTo: 67335.84, rate: 0.0019 },
+    { upTo: 91821.60, rate: 0.0021 },
+    { upTo: Infinity, rate: 0.0024 }
+  ];
 
   // ---- IRPF 2026 (Ley 35/2006) ----
   var OTROS_GASTOS = 2000;         // Otros gastos deducibles, art. 19.2.f LIRPF (AEAT algoritmo retenciones 2026, GASTOSGEN).
@@ -625,6 +642,9 @@
   ];
   // Deducción por obtención de rendimientos del trabajo, DA 61ª LIRPF as amended by RDL 5/2026 (effects 01/01/2026).
   var DA61_MAX = 590.89, DA61_T1 = 17094, DA61_SLOPE = 0.2, DA61_T2 = 20048.45;
+  // Non-filing rule: one employer and pay up to 22 000 (art. 96 LIRPF). Withholding cap: 43 % of the pay above 15 876
+  // (art. 81 and 85.3 RIRPF, AEAT algoritmo retenciones 2026).
+  var NO_FILING_LIMIT = 22000, WH_FLOOR = 15876, WH_CAP = 0.43;
 
   function scale(x, brackets) {
     var tax = 0, lo = 0;
@@ -648,13 +668,13 @@
     assumptions: [
       "Permanent contract (indefinido), office job, Comunidad de Madrid resident",
       "IRPF: state scale + Madrid scale, personal minimums, 2 000 EUR other expenses, art. 20 reduction",
-      "Final IRPF of the year (Madrid withholding uses a higher generic scale; the difference is refunded)",
+      "Final IRPF of the year (Madrid withholding uses a higher generic scale; the difference is refunded). Up to 22 000 EUR no return is due: the withholding is final when it is lower",
       "Accident insurance (AT/EP): office-work rate 1.50 %",
       "Solidarity contribution above the maximum base included",
       "14 payments ignored: annual amounts only"
     ],
     caveats: [
-      "Monthly withholding is higher than the final tax in Madrid: the employee gets a refund in the following year",
+      "Monthly withholding is usually higher than the final tax in Madrid: the employee gets a refund in the following year",
       "AT/EP rate depends on the activity: 1.50 % for office work, up to about 7 % in construction",
       "Below the minimum wage (17 094 EUR/year in 2026) the minimum contribution base is not applied",
       "Madrid regional deductions (rent for under 35, etc.) are not included",
@@ -663,6 +683,7 @@
     sources: [
       { label: "BOE, Orden PJC/297/2026 (cotización 2026)", url: "https://www.boe.es/buscar/act.php?id=BOE-A-2026-7296" },
       { label: "Seguridad Social, Bases y tipos de cotización 2026", url: "https://www.seg-social.es/wps/portal/wss/internet/Trabajadores/CotizacionRecaudacionTrabajadores/36537" },
+      { label: "BOE, Real Decreto-ley 3/2026 (tarifa de primas AT/EP 2026)", url: "https://www.boe.es/eli/es/rdl/2026/02/03/3/con" },
       { label: "AEAT, Algoritmo de cálculo del tipo de retención 2026 (10/09/2026)", url: "https://sede.agenciatributaria.gob.es/static_files/Sede/Programas_ayuda/Retenciones/2026/Algoritmo%20Retenciones-2026_10sept.pdf" },
       { label: "AEAT, Novedades RDL 5/2026 (deducción DA 61ª)", url: "https://sede.agenciatributaria.gob.es/static_files/Sede/Actualidad/Novedades/2026/BOLINFORM%20_RDL_5_2026.pdf" },
       { label: "BOE, Ley 13/2023 de la Comunidad de Madrid (escala y mínimo autonómicos)", url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2024-5610" },
@@ -672,7 +693,7 @@
       var g = Math.max(0, grossAnnual);
       var base = Math.min(g, SS_MAX_BASE);
       var solidTotal = scale(g, [{ upTo: SS_MAX_BASE, rate: 0 }].concat(SOLID_BRACKETS));
-      var solidEe = solidTotal * SOLID_EMPLOYEE_SHARE;
+      var solidEe = scale(g, [{ upTo: SS_MAX_BASE, rate: 0 }].concat(SOLID_EE_BRACKETS));
       var solidEr = solidTotal - solidEe;
 
       var eeCC = EE_CC * base, eeDes = EE_DESEMPLEO * base, eeFp = EE_FP * base, eeMei = EE_MEI * base;
@@ -696,6 +717,14 @@
       if (g > 0 && g < DA61_T2) da61 = g <= DA61_T1 ? DA61_MAX : Math.max(0, DA61_MAX - DA61_SLOPE * (g - DA61_T1));
       da61 = Math.min(da61, cuotaState + cuotaMadrid);
       var incomeTax = cuotaState + cuotaMadrid - da61;
+      // One employer and pay up to 22 000: no return is due, so the withholding is final when it is lower.
+      // The withholding scale is twice the state scale.
+      var noFiling = 0;
+      if (g <= NO_FILING_LIMIT) {
+        var withheld = Math.min(2 * cuotaState, Math.max(0, (g - WH_FLOOR) * WH_CAP));
+        noFiling = Math.max(0, incomeTax - withheld);
+        incomeTax -= noFiling;
+      }
 
       var breakdown = [
         { label: "Common contingencies (pension, health, sickness)", side: "employee", amount: eeCC },
@@ -711,6 +740,7 @@
         { label: "IRPF Madrid part", side: "tax", amount: cuotaMadrid },
         { label: "Low-wage work deduction (DA 61ª)", side: "tax", amount: -da61 }
       ];
+      if (noFiling > 0) breakdown.push({ label: "No return due up to 22 000: withholding is final", side: "tax", amount: -noFiling });
       return {
         netAnnual: g - eeTotal - incomeTax,
         employerCostAnnual: g + erTotal,
@@ -723,7 +753,7 @@
     // Expected net = gross - SS employee (6.50 % up to the max base, Orden PJC/297/2026, plus solidarity share) - IRPF cuota from REAF 2026.
     // REAF example: "contribuyente que obtiene únicamente rentas del trabajo, soltero, menor de 65 años y sin hijos", Madrid.
     tests: [
-      { grossAnnual: 20000, expectedNetAnnual: 20000 - 1300.00 - 1772.00, expectedEmployerCostAnnual: null, tolerance: 0.01, source: "REAF 2026 Madrid 1 772,00 at 20 000 = AEAT withholding (non-filing rule under 22 000, not modelled, see note) + SS 6.50 %" },
+      { grossAnnual: 20000, expectedNetAnnual: 20000 - 1300.00 - 1772.00, expectedEmployerCostAnnual: null, tolerance: 0.01, source: "REAF 2026 Madrid 1 772,00 at 20 000 = AEAT withholding (non-filing rule under 22 000) + SS 6.50 %" },
       { grossAnnual: 25000, expectedNetAnnual: 25000 - 1625.00 - 3298.37, expectedEmployerCostAnnual: null, tolerance: 0.01, source: "REAF Panorama fiscalidad autonómica 2026, Madrid cuota 3 298,37 at 25 000 + SS 6.50 % (Orden PJC/297/2026)" },
       { grossAnnual: 30000, expectedNetAnnual: 30000 - 1950.00 - 4598.02, expectedEmployerCostAnnual: null, tolerance: 0.01, source: "REAF 2026, Madrid cuota 4 598,02 at 30 000 + SS 6.50 %" },
       { grossAnnual: 45000, expectedNetAnnual: 45000 - 2925.00 - 8881.46, expectedEmployerCostAnnual: null, tolerance: 0.01, source: "REAF 2026, Madrid cuota 8 881,46 at 45 000 + SS 6.50 %" },
@@ -836,7 +866,7 @@
     ],
     caveats: [
       "Collective agreements often add employer costs (prévoyance, extra training levy) not counted here",
-      "Net excludes the 2027 indexation of the tax barème (about +2 %), not yet in force on 2026-12-21",
+      "Net uses the tax scale of the 2026 finance law. According to the press, a 2027 scale with brackets about 2.2 % higher was adopted; its promulgation was not confirmed on 2026-12-21. With the 2027 scale, net would be about 60 to 150 EUR a year higher between 25 000 and 100 000 EUR gross",
       "Accident-at-work rate varies by sector (office work is often near 0.6-1 %)",
       "Employer cost jumps by about 2 % of pay when gross reaches 3 Smic (about 65 600 EUR/year): the RGDU stops there",
       "No meal vouchers or transport refund (50 % of the Navigo pass is mandatory if the employee uses public transport)"
@@ -963,7 +993,7 @@
   // ---------- Workplace pension, automatic enrolment, statutory minimum ----------
   // Qualifying earnings band 2026/27: 6 240 to 50 270; earnings trigger 10 000 (DWP review of the AE thresholds
   // for 2026/27, December 2025: all unchanged). Minimum total 8 % of qualifying earnings, employer at least 3 %
-  // (Pensions Act 2008 s.20; The Pensions Regulator).
+  // (Pensions Act 2008 s.20; GOV.UK, "Workplace pensions: what you, your employer and the government pay").
   var AE_LOWER = 6240, AE_UPPER = 50270, AE_TRIGGER = 10000;
   var AE_EMPLOYER = 0.03;
   var AE_EMPLOYEE_GROSS = 0.05; // includes basic-rate tax relief
@@ -1002,18 +1032,21 @@
       "No student loan; no apprenticeship levy (pay bill under 3 million GBP)"
     ],
     caveats: [
-      "The employee may opt out of the pension: net pay then rises by 4 % of qualifying earnings and the employer saves 3 %",
+      "The employee's pension contribution (4 % of qualifying earnings, plus 1 % government top-up) is savings, yet it is deducted from net pay here. An employee who opts out keeps the 4 % and the employer saves 3 %",
       "A company of 20 employees can usually claim the Employment Allowance (10 500 GBP/year off its employer NI bill), not included here",
-      "The employee's pension contribution (4 % of qualifying earnings, plus 1 % government top-up) is savings, yet it is deducted from net pay here",
-      "Higher-rate taxpayers can reclaim extra pension relief through self-assessment (up to about 440 GBP/year at 67 000): not included",
+      "Employers' liability insurance is compulsory but bought from an insurer at a price that depends on the company: not included in the cost",
+      "Above 50 270 GBP, extra pension tax relief (about 440 GBP/year at 67 000) is not included: it must be claimed, or is automatic if the employer takes the contribution before income tax",
       "Council tax (local tax on the home, paid by the resident, single-person discount 25 %) is not a payroll item and is not deducted"
     ],
     sources: [
       { label: "HMRC, Rates and thresholds for employers 2026 to 2027", url: "https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027" },
-      { label: "DWP, Review of the automatic enrolment earnings trigger and qualifying earnings band for 2026/27", url: "https://www.gov.uk/government/publications/review-of-the-automatic-enrolment-earnings-trigger-and-qualifying-earnings-band-for-202627" },
-      { label: "The Pensions Regulator, automatic enrolment earnings thresholds and contributions", url: "https://www.thepensionsregulator.gov.uk/employers/new-employers/im-an-employer-who-has-to-provide-a-pension/declare-your-compliance/ongoing-duties-for-employers/earnings-thresholds" },
+      { label: "DWP, Review of the automatic enrolment earnings trigger and qualifying earnings band for 2026/27", url: "https://www.gov.uk/government/publications/review-of-the-automatic-enrolment-earnings-trigger-and-qualifying-earnings-band-for-202627/review-of-the-automatic-enrolment-earnings-trigger-and-qualifying-earnings-band-for-202627" },
+      { label: "The Pensions Regulator, automatic enrolment earnings thresholds 2026-2027", url: "https://www.thepensionsregulator.gov.uk/employers/new-employers/im-an-employer-who-has-to-provide-a-pension/declare-your-compliance/ongoing-duties-for-employers/earnings-thresholds" },
+      { label: "GOV.UK, Workplace pensions: what you, your employer and the government pay", url: "https://www.gov.uk/workplace-pensions/what-you-your-employer-and-the-government-pay" },
       { label: "GOV.UK, Income Tax rates and Personal Allowances (taper above 100 000)", url: "https://www.gov.uk/income-tax-rates/income-over-100000" },
       { label: "ECB, euro reference rates, GBP", url: "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/eurofxref-graph-gbp.en.html" },
+      { label: "HMRC, PAYE Tax Calculator 2026/27", url: "https://www.tax.service.gov.uk/estimate-paye-take-home-pay" },
+      { label: "HMRC, employer and employee National Insurance calculator 2026/27", url: "https://www.tax.service.gov.uk/guidance/work-out-employer-employee-national-insurance-contributions" },
       { label: "listentotaxman.com, UK tax calculator 2026/27 (reference values for tests)", url: "https://listentotaxman.com/" }
     ],
     compute: function (grossAnnual) {
@@ -1051,11 +1084,15 @@
     // employer NI). It uses PAYE free pay 12 579 for code 1257L (vs statutory 12 570: 1.80 GBP more net).
     // The calculator has no auto-enrolment mode, so the statutory pension is added by hand:
     // expected net = calculator net - 4 % x qualifying earnings; expected cost = gross + calculator employer NI + 3 % x QE.
+    // The cases at 37 500, 56 000 and 93 500 use the official HMRC calculators and the same pension by hand.
     tests: [
       { grossAnnual: 21000, expectedNetAnnual: 18641.40 - 590.40, expectedEmployerCostAnnual: 21000 + 2400 + 442.80, tolerance: 0.01, source: "listentotaxman 2026/27 (net 18 641.40, er NI 2 400) + AE minimum on QE 14 760" },
       { grossAnnual: 33500, expectedNetAnnual: 27641.40 - 1090.40, expectedEmployerCostAnnual: 33500 + 4275 + 817.80, tolerance: 0.01, source: "listentotaxman 2026/27 (net 27 641.40, er NI 4 275) + AE minimum on QE 27 260" },
       { grossAnnual: 67000, expectedNetAnnual: 49421 - 1761.20, expectedEmployerCostAnnual: 67000 + 9300 + 1320.90, tolerance: 0.01, source: "listentotaxman 2026/27 (net 49 421, er NI 9 300) + AE minimum on QE 44 030" },
-      { grossAnnual: 120000, expectedNetAnnual: 76161 - 1761.20, expectedEmployerCostAnnual: 120000 + 17250 + 1320.90, tolerance: 0.01, source: "listentotaxman 2026/27 (net 76 161, er NI 17 250; PA taper) + AE minimum on QE 44 030" }
+      { grossAnnual: 120000, expectedNetAnnual: 76161 - 1761.20, expectedEmployerCostAnnual: 120000 + 17250 + 1320.90, tolerance: 0.01, source: "listentotaxman 2026/27 (net 76 161, er NI 17 250; PA taper) + AE minimum on QE 44 030" },
+      { grossAnnual: 37500, expectedNetAnnual: 30521.40 - 1250.40, expectedEmployerCostAnnual: 37500 + 12 * 406.50 + 937.80, tolerance: 0.005, source: "HMRC PAYE Tax Calculator 2026/27 and HMRC CA38 monthly table A + AE minimum" },
+      { grossAnnual: 56000, expectedNetAnnual: 43041 - 1761.20, expectedEmployerCostAnnual: 56000 + 12 * 637.50 + 1320.90, tolerance: 0.005, source: "HMRC PAYE Tax Calculator 2026/27 and HMRC CA38 monthly table A + AE minimum" },
+      { grossAnnual: 93500, expectedNetAnnual: 64791 - 1761.20, expectedEmployerCostAnnual: 93500 + 12 * 1106.20 + 1320.90, tolerance: 0.005, source: "HMRC PAYE Tax Calculator and HMRC NI calculator 2026/27 + AE minimum" }
     ]
   };
 })(typeof window !== "undefined" ? window : globalThis);
@@ -1079,6 +1116,7 @@
   var PERSONAL_CREDIT = 869898;
   // Per-person levies charged at assessment when the income tax base exceeds the threshold.
   // Skatturinn "Helstu tölur og prósentur 2026": útvarpsgjald 22 200, framkvæmdasjóður aldraðra 14 614, threshold 2 617 618.
+  // These are the amounts of the 2026 assessment (2025 income). The 2027 amounts, for 2026 income, were not found.
   var BROADCAST_FEE = 22200;
   var ELDERLY_FUND_FEE = 14614;
   var LEVY_THRESHOLD = 2617618;
@@ -1115,18 +1153,19 @@
     assumptions: [
       "Final tax at assessment: Reykjavík municipal rate 14.97 % instead of the 14.94 % average used in withholding",
       "Pension at the statutory minimum 15.5 %: employee 4 % (deductible), employer 11.5 %",
-      "Includes the per-person broadcasting fee and elderly fund levy (ISK 36 814 together, 2026 amounts)",
+      "Includes the per-person broadcasting fee and elderly fund levy (ISK 36 814 together, amounts of the 2026 assessment; the 2027 amounts for 2026 income are not known here)",
       "Employer: payroll tax 6.35 % on salary plus employer pension, rehabilitation fund 0.10 %"
     ],
     caveats: [
       "Union dues (typically about 0.7-1 % of pay, employee) are not included",
-      "Union sickness, holiday-home and training funds (about 1.3-1.6 % of pay, employer) are left out: Act 55/1980 makes them compulsory, but the rates come from collective agreements",
+      "Employer payments to union funds are left out, about 1.55 % of pay: sickness fund 1 % (reported as a legal minimum, Act 19/1979, legal text not read), holiday fund 0.25 % and training fund 0.30 % (rates from collective agreements)",
       "Voluntary supplementary pension (séreign, 2-4 % + 2 % employer match) is common but not mandatory",
       "Crossing the levy threshold (tax base ISK 2.62 M) lowers net pay by ISK 36 814 at once"
     ],
     sources: [
       { label: "Skatturinn, Helstu tölur og prósentur 2026", url: "https://www.skatturinn.is/einstaklingar/helstutolur/2026/helstu-tolur-og-prosentur-2026" },
       { label: "Stjórnarráðið, Breytingar á staðgreiðslu um áramótin (22.12.2025)", url: "https://www.stjornarradid.is/efst-a-baugi/frettir/stok-frett/2025/12/22/Breytingar-a-stadgreidslu-um-aramotin/" },
+      { label: "Stjórnarráðið, Lífeyrissjóðir (minimum pension contribution 15.5 % of wages)", url: "https://www.stjornarradid.is/verkefni/almannatryggingar-og-lifeyrir/lifeyrismal/lifeyrissjodir/" },
       { label: "Skatturinn, Reiknivél staðgreiðslu (2026)", url: "https://www.skatturinn.is/einstaklingar/reiknivelar/reiknivel-stadgreidslu/" },
       { label: "Skatturinn, Tryggingagjald", url: "https://www.skatturinn.is/atvinnurekstur/skattar-og-gjold/tryggingagjald/" },
       { label: "Reykjavíkurborg, Rekstraruppgjör A-hluta janúar-mars 2026 (útsvar 14.97 %)", url: "https://reykjavik.is/sites/default/files/2026-06/Rekstraruppgj%C3%B6r%20Reykjav%C3%ADkurborgar%20A-hluti%20jan%C3%BAar%20-%20mars%202026.pdf" },
@@ -1195,7 +1234,9 @@
 
   // ---------- INPS contribution base ----------
   // Annual ceiling of the contribution base for workers first insured after 31/12/1995 (art. 2 c.18 L. 335/1995).
-  // 2026 value: INPS circolare n. 6 of 30/01/2026 (reported by informazionefiscale.it). A 30-year-old is in this regime.
+  // 2026 value: INPS circolare n. 6 of 30/01/2026. A 30-year-old is in this regime.
+  // Only the pension part (IVS and the extra 1 %) stops at the ceiling. The minor contributions stay due above it
+  // (INPS messaggio 5062/2020, which does not list them: here all the lines other than IVS).
   var INPS_MASSIMALE = 122295;
   // Threshold of the "prima fascia di retribuzione pensionabile" for the extra 1 % employee contribution
   // (art. 3-ter DL 384/1992). 2026: 56 224 EUR/year (4 685 EUR/month), INPS circolare n. 6/2026.
@@ -1305,7 +1346,7 @@
     confidence: "medium",
     assumptions: [
       "Commerce/services employer, 20 employees, impiegato, permanent contract, 14 monthly payments inside the annual gross",
-      "Employee INPS 9.19 % + CIGS 0.30 % + FIS 0.27 % (+1 % above 56 224); ceiling 122 295 (insured after 1995)",
+      "Employee INPS 9.19 % + CIGS 0.30 % + FIS 0.27 % (+1 % above 56 224); pension part capped at 122 295 (insured after 1995)",
       "IRPEF 2026 (23/33/43 %), work credit, 2025 cuneo measures, Lazio and Rome surcharges on 2026 income",
       "Employer INPS 30.11 % (commerce, 16-50 staff) + INAIL 0.4 % (average) + TFR 6.91 %",
       "TFR (severance accrual) counted in employer cost, not in net pay"
@@ -1320,10 +1361,10 @@
     sources: [
       { label: "Agenzia delle Entrate, Aliquote e calcolo dell'Irpef (2026 brackets)", url: "https://www.agenziaentrate.gov.it/portale/imposta-sul-reddito-delle-persone-fisiche-irpef-/aliquote-e-calcolo-dell-irpef" },
       { label: "Legge 30/12/2025 n. 199 (Bilancio 2026), Normattiva", url: "https://www.normattiva.it/eli/stato/LEGGE/2025/12/30/199/CONSOLIDATED" },
-      { label: "Agenzia delle Entrate circ. 4/E of 16/05/2025 (cuneo measures), summary", url: "https://edotto.com/articolo/circolare-42025-entrate-su-somma-integrativa-e-ulteriore-detrazione-per-i-lavoratori-dipendenti" },
+      { label: "Legge 207/2024, art. 1 c. 4-6 (cuneo measures), Normattiva", url: "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2024-12-30;207~art1!vig=2026-06-01" },
       { label: "MEF Dipartimento Finanze, addizionale regionale Lazio 2026", url: "https://www1.finanze.gov.it/finanze2/dipartimentopolitichefiscali/fiscalitalocale/addregirpef/addregirpef.php?reg=08&anno=2026" },
       { label: "MEF Dipartimento Finanze, addizionale comunale Roma (H501)", url: "https://www1.finanze.gov.it/finanze2/dipartimentopolitichefiscali/fiscalitalocale/nuova_addcomirpef/risultato.htm?anno=9999&cc=H501" },
-      { label: "INPS circ. 6/2026 values (massimale, 1 % threshold), via Informazione Fiscale", url: "https://www.informazionefiscale.it/contributi-INPS-2026-dipendenti-istruzioni-calcolo-importo" },
+      { label: "INPS, circolare 6 of 30/01/2026 (ceiling, 1 % threshold)", url: "https://www.inps.it/content/dam/inps-site/it/scorporati/circolari-e-messaggi/2026/01/Circolare_15151/Allegati/16546_Circolare-numero-6-del-30-01-2026.pdf" },
       { label: "Kitech, aliquote contributive commercio fino a 50 dipendenti", url: "https://www.kitech.it/Contributi-previdenziali.aspx?p=4_138" }
     ],
     compute: function (grossAnnual) {
@@ -1332,8 +1373,8 @@
 
       // Employee contributions
       var eeIvs = EE_IVS * base + EE_IVS_EXTRA * Math.max(0, base - INPS_FASCIA_1PCT);
-      var eeCigs = EE_CIGS * base;
-      var eeFis = EE_FIS * base;
+      var eeCigs = EE_CIGS * g;
+      var eeFis = EE_FIS * g;
       var employeeContributions = eeIvs + eeCigs + eeFis;
 
       // IRPEF
@@ -1372,7 +1413,7 @@
       var incomeTax = irpefNetta + addReg + addCom - cuneoSum - ti; // refundable items reduce the tax
 
       // Employer
-      var erInps = (ER_IVS + ER_MALATTIA + ER_MATERNITA + ER_CUAF + ER_NASPI + ER_FORMAZIONE + ER_FGTFR + ER_CIGS + ER_FIS) * base;
+      var erInps = ER_IVS * base + (ER_MALATTIA + ER_MATERNITA + ER_CUAF + ER_NASPI + ER_FORMAZIONE + ER_FGTFR + ER_CIGS + ER_FIS) * g;
       var erInail = ER_INAIL * g;
       var tfr = g / TFR_DIVISOR - TFR_INPS_RECOVERY * base;
       var employerContributions = erInps + erInail + tfr;
@@ -1439,11 +1480,11 @@
   // Regeling premiepercentages werknemers- en volksverzekeringen 2026 (Stcrt. 2025-42324).
   var MAX_PREMIELOON = 79409;   // maximum premium wage, also the Zvw ceiling
   var AWF_LOW = 0.0274;         // WW (Awf) low rate, written permanent contract
-  var AOF_SMALL = 0.0627;       // WIA (Aof) low rate, small employer (premium wage under 25 x average)
+  var AOF_SMALL = 0.0627;       // WIA (Aof) low rate, small employer (payroll up to 1 082 500 EUR, 25 x the average premium wage)
   var WKO = 0.0050;             // childcare surcharge (Wko)
-  // Zvw employer levy 2026 = 6.10 % up to 79 409 (KVK "Belastingtarieven 2026").
+  // Zvw employer levy 2026 = 6.10 % up to 79 409 (Stcrt. 2025-38055; KVK "Belastingtarieven 2026").
   var ZVW_ER = 0.0610;
-  // Whk: no single statutory rate. Average 2026 = WGA 0.96 % + ZW-flex 0.56 % (UWV, 2026).
+  // Whk: no single statutory rate. Average 2026 = WGA 0.96 % + ZW-flex 0.56 % (Stcrt. 2025-24033).
   var WHK_AVG = 0.0096 + 0.0056;
 
   function box1(y) {
@@ -1473,8 +1514,8 @@
       "Annual gross includes the 8 % holiday allowance",
       "Final box 1 tax with general and labour tax credits (no other income)",
       "No employee pension contribution (sector pension excluded)",
-      "Employer: small-employer Aof rate, low Awf rate (permanent contract)",
-      "Whk at the 2026 national average (0.96 % + 0.56 %)",
+      "Employer: small-employer Aof rate (payroll up to 1 082 500 EUR; larger employers pay 1.36 points more), low Awf rate (permanent contract)",
+      "Whk at the 2026 national average (0.96 % + 0.56 %); the real rate depends on sector and employer",
       "Employer premiums capped at the 2026 maximum premium wage 79 409"
     ],
     caveats: [
@@ -1482,7 +1523,7 @@
       "Most employees are in a sector or company pension fund (often 20-30 % of pensionable pay, shared); excluded here.",
       "Low earners may receive a health-care allowance (zorgtoeslag); not included.",
       "Payroll withholding differs slightly from the final tax; at low wages the gap is refunded after filing.",
-      "2 000 EUR net/month is below the 2026 full-time minimum wage (14.71 EUR/hour, about 2 550 EUR/month at 40 h)."
+      "2 000 EUR net/month is below the full-time minimum wage (14.99 EUR/hour since 1 July 2026, about 2 600 EUR/month at 40 h, before holiday allowance)."
     ],
     sources: [
       { label: "Belastingdienst, Tabel arbeidskorting 2026", url: "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/prive/inkomstenbelasting/heffingskortingen_boxen_tarieven/heffingskortingen/arbeidskorting/tabel-arbeidskorting-2026" },
@@ -1490,7 +1531,8 @@
       { label: "KVK, Belastingtarieven 2026 (box 1, Zvw 6.10 %, ceiling 79 409)", url: "https://www.kvk.nl/geldzaken/belastingtarieven-2026/" },
       { label: "SZW, Regeling premiepercentages werknemers- en volksverzekeringen 2026, Stcrt. 2025-42324", url: "https://zoek.officielebekendmakingen.nl/stcrt-2025-42324.html" },
       { label: "Belastingdienst, Witte maandloon-tabel and tabel bijzondere beloning 2026", url: "https://download.belastingdienst.nl/belastingdienst/dl/rekenhulpen/loonheffing/2026/v01/pdf/wit_mnd_nl_std_20260101.pdf" },
-      { label: "UWV, werkgeverspremies WGA en Ziektewet 2026", url: "https://www.uwv.nl/nl/nieuws/werkgeverspremies-wga-ziektewet-in-2026-omhoog" }
+      { label: "UWV, Besluit gedifferentieerde premie Whk 2026, Stcrt. 2025-24033", url: "https://zoek.officielebekendmakingen.nl/stcrt-2025-24033.html" },
+      { label: "VWS, Zvw percentages 2026, Stcrt. 2025-38055", url: "https://zoek.officielebekendmakingen.nl/stcrt-2025-38055.html" }
     ],
     compute: function (grossAnnual) {
       var g = Math.max(0, grossAnnual);
@@ -1527,7 +1569,13 @@
       { grossAnnual: 40000, expectedNetAnnual: 33733.00, expectedEmployerCostAnnual: null, tolerance: 0.01,
         source: "Belastingdienst witte maandloon-tabel 2026, row 3 330.00: 522.25/month x 12" },
       { grossAnnual: 80000, expectedNetAnnual: 53929.04, expectedEmployerCostAnnual: null, tolerance: 0.01,
-        source: "Belastingdienst witte maandloon-tabel 2026, row 6 664.50: 2 172.58/month x 12" }
+        source: "Belastingdienst witte maandloon-tabel 2026, row 6 664.50: 2 172.58/month x 12" },
+      { grossAnnual: 46249, expectedNetAnnual: 37297.00, expectedEmployerCostAnnual: null, tolerance: 0.005,
+        source: "Belastingdienst witte maandloon-tabel 2026, row 3 852.00: 746.00/month x 12" },
+      { grossAnnual: 69028, expectedNetAnnual: 48576.04, expectedEmployerCostAnnual: null, tolerance: 0.005,
+        source: "Belastingdienst witte maandloon-tabel 2026, row 5 751.00: 1 704.33/month x 12" },
+      { grossAnnual: 115278, expectedNetAnnual: 69458.04, expectedEmployerCostAnnual: null, tolerance: 0.005,
+        source: "Belastingdienst witte maandloon-tabel 2026, row 9 603.00: 3 818.33/month x 12" }
     ]
   };
 })(typeof window !== "undefined" ? window : globalThis);
@@ -1558,7 +1606,7 @@
 
   // ---------- Employer side ----------
   // Arbeidsgiveravgift zone I (Oslo): 14.1 %. Skatteetaten "Arbeidsgiveravgift" satser 2026.
-  // The extra 5 % on pay above NOK 750 000 was abolished from 2025 (Skatteetaten: "Ekstra arbeidsgiveravgift - UTGÅTT").
+  // The extra 5 % on high pay was abolished from 2025 (Skatteetaten: "Ekstra arbeidsgiveravgift - UTGÅTT").
   var EMPLOYER_NIC_RATE = 0.141;
   // Mandatory occupational pension (OTP): at least 2 % of salary up to 12 G (OTP-loven § 4, Lovdata).
   // No lower bound since 2022 (pension from the first krone).
@@ -1598,13 +1646,16 @@
     caveats: [
       "Many employers pay more than the 2 % OTP minimum; collective agreements often require more",
       "Union dues, commuting and interest deductions would lower the tax; not included",
-      "Wealth tax is not included"
+      "Wealth tax is not included",
+      "Mandatory occupational injury insurance (yrkesskadeforsikring) and the pension disability-waiver premium are paid by the employer and are not included; insurers set the price",
+      "A pilot tax allowance for randomly selected people born 1991-2006 is not included; it is worth up to NOK 27 500 a year and ends at NOK 657 500 of income"
     ],
     sources: [
       { label: "Skatteetaten, Forskuddsutskrivingen 2026 (rates and thresholds 2026)", url: "https://www.skatteetaten.no/en/rettskilder/type/uttalelser/uttalelser/forskuddsutskrivingen-2026/" },
       { label: "Skatteetaten, satser: trygdeavgift, minstefradrag, personfradrag, arbeidsgiveravgift (2026)", url: "https://www.skatteetaten.no/satser/arbeidsgiveravgift/?year=2026" },
       { label: "Lovdata, Lov om obligatorisk tjenestepensjon § 4", url: "https://lovdata.no/dokument/NL/lov/2005-12-21-124" },
       { label: "NAV, Grunnbeløpet i folketrygden (G 2026)", url: "https://www.nav.no/grunnbelopet" },
+      { label: "Skatteetaten, Tax calculator 2026", url: "https://skattekalkulator.formueinntekt.skatt.skatteetaten.no/" },
       { label: "Smartepenger.no, Skatteberegning for lønnsmottakere 2026 (independent calculator, used for checks)", url: "https://www.smartepenger.no/kalkulatorer/3819-skatteberegning-for-lonnsmottakere-2026" },
       { label: "ECB euro foreign exchange reference rates, 18.12.2026", url: "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html" }
     ],
@@ -1642,6 +1693,7 @@
     },
     // Expected net = gross - total tax ("Sum skatt", trygdeavgift included) from smartepenger.no 2026 wage-earner
     // calculator / 2026 table, no deductions other than minstefradrag. Read on 2026-12-21.
+    // The last three cases come from the official Skatteetaten calculator.
     tests: [
       { grossAnnual: 350000, expectedNetAnnual: 289817, expectedEmployerCostAnnual: null, tolerance: 0.01,
         source: "smartepenger.no calculator 2026: sum skatt 60 183" },
@@ -1650,7 +1702,13 @@
       { grossAnnual: 1000000, expectedNetAnnual: 694131, expectedEmployerCostAnnual: null, tolerance: 0.01,
         source: "smartepenger.no table 'Skatt på lønnsinntekt' 2026: sum skatt 305 869" },
       { grossAnnual: 1300000, expectedNetAnnual: 854930, expectedEmployerCostAnnual: null, tolerance: 0.01,
-        source: "smartepenger.no calculator 2026: sum skatt 445 070" }
+        source: "smartepenger.no calculator 2026: sum skatt 445 070" },
+      { grossAnnual: 537136, expectedNetAnnual: 414075, expectedEmployerCostAnnual: null, tolerance: 0.005,
+        source: "Skatteetaten tax calculator 2026: estimated tax 123 061" },
+      { grossAnnual: 801695, expectedNetAnnual: 582308, expectedEmployerCostAnnual: null, tolerance: 0.005,
+        source: "Skatteetaten tax calculator 2026: estimated tax 219 387" },
+      { grossAnnual: 1338831, expectedNetAnnual: 875744, expectedEmployerCostAnnual: null, tolerance: 0.005,
+        source: "Skatteetaten tax calculator 2026: estimated tax 463 087" }
     ]
   };
 })(typeof window !== "undefined" ? window : globalThis);
@@ -1705,7 +1763,7 @@ const nice = v => { const p = Math.pow(10, Math.floor(Math.log10(v))), m = v / p
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 // Puts a sentence in a node. The parts named in braces are shown in bold.
 const fill = (node, sentence, parts) => { for (const s of sentence.split(/(\{\w+\})/)) { const m = /^\{(\w+)\}$/.exec(s); if (s) node.append(m ? el("b", null, parts[m[1]]) : s); } };
-const REF = {"priceLevels":{"what":"Price level index of household final consumption expenditure, rents included. National average, not a city.","reference":"EU27_2020 = 100","year":2025,"source":"Eurostat, purchasing power parities, table prc_ppp_ind_1, indicator PLI_EU27_2020, category E011","url":"https://ec.europa.eu/eurostat/databrowser/view/prc_ppp_ind_1/default/table","read":"2026-12-21 (table updated 2026-12-17)","values":{"CH":174.8,"DE":106.9,"ES":89,"FR":111.8,"GB":125.4,"IS":169,"IT":98,"NL":116.2,"NO":137.2,"US":133.3,"JP":92.1},"yearAverageRates":{"what":"Average ECB euro reference rates of 2025, units of currency per euro. Eurostat states the price level of a year at the average exchange rate of that year. The page converts money at a later rate, so it moves each price level by the change of the exchange rate since 2025. Price changes after 2025 are not included.","source":"European Central Bank, euro foreign exchange reference rates, annual average 2025 (series EXR.A.<currency>.EUR.SP00.A)","url":"https://data.ecb.europa.eu/data/datasets/EXR","read":"2026-12-21","values":{"CHF":0.93703,"GBP":0.85679,"NOK":11.7173,"ISK":144.657,"USD":1.12998,"JPY":169.043}}},"wageFloors":{"what":"Lowest gross monthly pay of a full-time adult employee in 2026, in local currency. A typed net that needs less gross than this is flagged.","read":"2026-12-21","values":{"DE":{"monthly":2343,"kind":"law","basis":"legal minimum wage, second half of 2026, monthly figure of Eurostat (EUR 13.90 an hour)","url":"https://ec.europa.eu/eurostat/databrowser/view/earn_mw_cur/default/table"},"ES":{"monthly":1425,"kind":"law","basis":"legal minimum wage, second half of 2026, monthly figure of Eurostat (14 payments spread over 12 months)","url":"https://ec.europa.eu/eurostat/databrowser/view/earn_mw_cur/default/table"},"FR":{"monthly":1867,"kind":"law","basis":"legal minimum wage (Smic), second half of 2026, monthly figure of Eurostat (35 hours a week)","url":"https://ec.europa.eu/eurostat/databrowser/view/earn_mw_cur/default/table"},"NL":{"monthly":2338,"kind":"law","basis":"legal minimum wage, second half of 2026, monthly figure of Eurostat (36 hours a week; more for a 38 or 40 hour week)","url":"https://ec.europa.eu/eurostat/databrowser/view/earn_mw_cur/default/table"},"GB":{"monthly":2065.38,"kind":"law","basis":"National Living Wage, GBP 12.71 an hour from April 2026, at 37.5 hours a week","url":"https://www.gov.uk/government/publications/minimum-wage-rates-for-2026"},"IS":{"monthly":476379,"kind":"agreement","basis":"lowest starting rate of the general wage table of the SGS and SA collective agreement, April to December 2026. Iceland has no legal minimum wage","url":"https://www.sgs.is/kjaramal/almennur-vinnumarkadur/kauptaxtar/kauptaxtar-sgs-og-sa/"},"NO":{"kind":"none","basis":"No general legal minimum wage. Ten sectors have one. The lowest adult rate is NOK 215.29 an hour in hotels and restaurants (November 2026)","url":"https://www.arbeidstilsynet.no/arbeidsforhold/lonn/minstelonn/"},"CH":{"kind":"none","basis":"No minimum wage in the canton of Zurich in 2026. The city of Zurich starts one on 1 January 2027, at CHF 23.90 an hour","url":"https://www.stadt-zuerich.ch/de/lebenslagen/unterstuetzung-und-beratung/finanzielle-unterstuetzung/mindestlohn.html"},"IT":{"kind":"none","basis":"No legal minimum wage. Collective agreements set the pay scales; they are not in this page"}}}};  // price levels (Eurostat) and full-time wage floors, with their sources
+const REF = {"priceLevels":{"what":"Price level index of household final consumption expenditure, rents included. National average, not a city.","reference":"EU27_2020 = 100","year":2025,"source":"Eurostat, purchasing power parities, table prc_ppp_ind_1, indicator PLI_EU27_2020, category E011","url":"https://ec.europa.eu/eurostat/databrowser/view/prc_ppp_ind_1/default/table","read":"2026-12-21 (table updated 2026-12-17)","values":{"CH":174.8,"DE":106.9,"ES":89,"FR":111.8,"GB":125.4,"IS":169,"IT":98,"NL":116.2,"NO":137.2,"US":133.3,"JP":92.1},"yearAverageRates":{"what":"Average ECB euro reference rates of 2025, units of currency per euro. Eurostat states the price level of a year at the average exchange rate of that year. The page converts money at a later rate, so it moves each price level by the change of the exchange rate since 2025. Price changes after 2025 are not included.","source":"European Central Bank, euro foreign exchange reference rates, annual average 2025 (series EXR.A.<currency>.EUR.SP00.A)","url":"https://data.ecb.europa.eu/data/datasets/EXR","read":"2026-12-21","values":{"CHF":0.93703,"GBP":0.85679,"NOK":11.7173,"ISK":144.657,"USD":1.12998,"JPY":169.043}}},"wageFloors":{"what":"Lowest gross monthly pay of a full-time adult employee in 2026, in local currency. A typed net that needs less gross than this is flagged.","read":"2026-12-21","values":{"DE":{"monthly":2343,"kind":"law","basis":"legal minimum wage, second half of 2026, monthly figure of Eurostat (EUR 13.90 an hour)","url":"https://ec.europa.eu/eurostat/databrowser/view/earn_mw_cur/default/table"},"ES":{"monthly":1425,"kind":"law","basis":"legal minimum wage, second half of 2026, monthly figure of Eurostat (14 payments spread over 12 months)","url":"https://ec.europa.eu/eurostat/databrowser/view/earn_mw_cur/default/table"},"FR":{"monthly":1897.35,"kind":"law","basis":"legal minimum wage (Smic), 35 hours a week, amount of the official page checked on 1 December 2026; the page does not give its start date","url":"https://www.service-public.gouv.fr/particuliers/vosdroits/F2300"},"NL":{"monthly":2338,"kind":"law","basis":"legal minimum wage, second half of 2026, monthly figure of Eurostat (36 hours a week; more for a 38 or 40 hour week)","url":"https://ec.europa.eu/eurostat/databrowser/view/earn_mw_cur/default/table"},"GB":{"monthly":2065.38,"kind":"law","basis":"National Living Wage, GBP 12.71 an hour from April 2026, at 37.5 hours a week","url":"https://www.gov.uk/government/publications/minimum-wage-rates-for-2026"},"IS":{"monthly":476379,"kind":"agreement","basis":"lowest starting rate of the general wage table of the SGS and SA collective agreement, April to December 2026. Iceland has no legal minimum wage","url":"https://www.sgs.is/kjaramal/almennur-vinnumarkadur/kauptaxtar/kauptaxtar-sgs-og-sa/"},"NO":{"kind":"none","basis":"No general legal minimum wage. Ten sectors have one. The lowest adult rate is NOK 215.29 an hour in hotels and restaurants (November 2026)","url":"https://www.arbeidstilsynet.no/arbeidsforhold/lonn/minstelonn/"},"CH":{"kind":"none","basis":"No minimum wage in the canton of Zurich in 2026. The city of Zurich starts one on 1 January 2027, at CHF 23.90 an hour","url":"https://www.stadt-zuerich.ch/de/lebenslagen/unterstuetzung-und-beratung/finanzielle-unterstuetzung/mindestlohn.html"},"IT":{"kind":"none","basis":"No legal minimum wage. Collective agreements set the pay scales; they are not in this page"}}}};  // price levels (Eurostat) and full-time wage floors, with their sources
 const FLOOR = REF.wageFloors.values;
 // Eurostat states the price level of a year at the average exchange rate of that year. This page converts at a later rate,
 // so each level is moved by the change of the exchange rate since that year.
