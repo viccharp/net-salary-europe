@@ -76,10 +76,19 @@
   #detail a { color: #1b64be; }
   footer { color: var(--ink2); font-size: 12px; margin-top: 8px; }
   footer p { margin: 0 0 4px; }
+  html.embed body { background: transparent; }
+  html.embed main { padding: 0; max-width: none; }
+  html.embed h1, html.embed .sub, html.embed .proto, html.embed footer { display: none; }
+  select#cur { font: inherit; font-size: 15px; padding: 9px 10px; border: 1px solid #c9c9c9; border-radius: 8px; background: #fff; color: inherit; }
+  .refs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; font-size: 13px; }
+  .refs .ref { border: 0; border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+  .refs .ref.sel { outline: 2px solid #0b0b0b; outline-offset: 1px; }
+  .refs .ref b { font-weight: 650; margin-left: 6px; }
   @media (max-width: 640px) { .hide-s { display: none; } td.barcell { min-width: 90px; } h1 { font-size: 20px; } }
 </style>
 </head>
 <body>
+<script>if (new URLSearchParams(location.search).has("embed")) document.documentElement.classList.add("embed");</script>
 <main>
   <span class="proto">Prototype · figures are not for decisions</span>
   <h1>What does a net salary cost in Europe?</h1>
@@ -87,11 +96,15 @@
 
   <div class="controls">
     <div>
-      <label for="net">Net in the bank account, per month (EUR)</label>
+      <label for="net" id="netlabel">Net in the bank account, per month (EUR)</label>
       <div class="netbox">
         <input id="net" type="number" min="800" max="12000" step="50" value="2000" inputmode="numeric">
         <input id="netr" type="range" min="1000" max="8000" step="50" value="2000" aria-label="Net per month">
       </div>
+    </div>
+    <div>
+      <label for="cur">Currency</label>
+      <select id="cur" aria-label="Display currency"></select>
     </div>
     <div>
       <label>Colour the map by</label>
@@ -115,6 +128,7 @@
       <span id="smin"></span><span class="ramp" id="ramp"></span><span id="smax"></span>
       <span><i class="sw"></i> not covered yet</span>
     </div>
+    <div id="refs" class="refs" hidden></div>
   </div>
 
   <div class="card">
@@ -127,7 +141,7 @@
       <span><i style="background:var(--er)"></i>Employer contributions</span>
     </div>
     <table>
-      <thead><tr><th>Country</th><th>Gross / month</th><th>Total cost / month</th><th class="hide-s">Cost per €1 net</th><th class="hide-s" style="text-align:left">Split of the total cost</th><th class="hide-s">Checks</th></tr></thead>
+      <thead><tr><th>Country</th><th>Gross / month</th><th>Total cost / month</th><th class="hide-s">Cost ÷ net</th><th class="hide-s" style="text-align:left">Split of the total cost</th><th class="hide-s">Checks</th></tr></thead>
       <tbody id="rows"></tbody>
     </table>
   </div>
@@ -136,7 +150,7 @@
 
   <footer>
     <p>Everything is computed in this page, on your device. Nothing is sent and nothing is stored.</p>
-    <p>Amounts are in euros. Non-euro countries use a fixed exchange rate, shown in each country's details. Prices and living costs are not taken into account.</p>
+    <p>The euro is the reference. Every conversion, for a country or for the display currency, uses the ECB euro reference rate of one fixed date, shown in each country's details. Prices and living costs are not taken into account.</p>
     <p>Each country's rules, assumptions and sources are listed in its details. "Checks" is my own confidence after comparing with outside references. The rules and the per-country notes are in the <a href="https://github.com/viccharp/net-salary-europe">source repository</a>.</p>
     <p>Map shapes: Natural Earth (public domain).</p>
   </footer>
@@ -1615,7 +1629,13 @@ const PLANNED = ["AT","BE","BG","HR","CY","CZ","DK","EE","FI","FR","DE","GR","HU
 const C = window.SALARY_COUNTRIES || {};
 const RAMP = ["#cce3fd","#b6d5f8","#9dc8f7","#84b9f3","#6aabf1","#519ced","#338ced","#257de0","#2370cd","#1b64be","#1757ac","#0f4a96","#0e3d7e"];
 const $ = id => document.getElementById(id);
-const eur = v => "€" + Math.round(v).toLocaleString("en-GB");
+const FX = { EUR: 1 };  // euros per unit of each currency, from the country modules (ECB reference rates)
+for (const c of Object.values(C)) if (c.currency && !(c.currency in FX)) FX[c.currency] = c.eurPerUnit;
+let cur = "EUR";
+const fmt = {};
+const eur = v => (fmt[cur] || (fmt[cur] = new Intl.NumberFormat("en-GB", { style: "currency", currency: cur, maximumFractionDigits: 0 }))).format(v / FX[cur]);
+const short = v => { const u = v / FX[cur] / 1000; return (u >= 100 ? Math.round(u) : u.toFixed(1)) + "k"; };
+const nice = v => { const p = Math.pow(10, Math.floor(Math.log10(v))), m = v / p; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p; };
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 let metric = "cost", selected = null, results = {};
 
@@ -1659,7 +1679,7 @@ function showTip(ev, m) {
   const tip = $("tip"), c = C[m.code], x = results[m.code];
   tip.replaceChildren(el("div", "t", c ? c.name : m.name));
   const row = (k, v) => { const r = el("div", "r"); r.append(el("span", null, k), el("b", null, v)); tip.appendChild(r); };
-  if (c && x) { row("Net / month", eur(x.net)); row("Gross / month", eur(x.gross)); row("Total cost / month", eur(x.cost)); row("Cost per €1 net", "€" + (x.cost / x.net).toFixed(2)); }
+  if (c && x) { row("Net / month", eur(x.net)); row("Gross / month", eur(x.gross)); row("Total cost / month", eur(x.cost)); row("Cost ÷ net", "×" + (x.cost / x.net).toFixed(2)); }
   else tip.appendChild(el("div", "r", c ? "No result at this net pay" : "Not covered yet"));
   const box = svg.getBoundingClientRect();
   tip.style.display = "block";
@@ -1670,7 +1690,7 @@ function showTip(ev, m) {
 
 // ---- render
 function render() {
-  const net = Math.max(0, +$("net").value || 0);
+  const net = Math.max(0, +$("net").value || 0) * FX[cur];  // euros
   results = {};
   for (const code of Object.keys(C)) { const x = solve(C[code], net); if (x) results[code] = x; }
   const codes = Object.keys(results).sort((a, b) => results[b][metric] - results[a][metric]);
@@ -1692,14 +1712,21 @@ function render() {
     if (!x) { p.style.fill = "var(--todo)"; if (labels[code]) labels[code].textContent = ""; continue; }
     const t = max > min ? (x[metric] - min) / (max - min) : 0.5;
     p.style.fill = rampColor(t); p.classList.toggle("sel", code === selected);
-    if (labels[code]) { labels[code].textContent = (x[metric] / 1000).toFixed(1) + "k"; labels[code].setAttribute("fill", t > 0.45 ? "#ffffff" : "#0b0b0b"); }
+    if (labels[code]) { labels[code].textContent = short(x[metric]); labels[code].setAttribute("fill", t > 0.45 ? "#ffffff" : "#0b0b0b"); }
   }
+  const refs = $("refs"), out = codes.filter(c => C[c].region === "outside-europe");
+  refs.hidden = !out.length; refs.replaceChildren();
+  if (out.length) { refs.append(el("span", null, "Outside Europe, for reference:"));
+    for (const code of out) { const x = results[code], t = max > min ? (x[metric] - min) / (max - min) : 0.5;
+      const b = el("button", "ref" + (code === selected ? " sel" : ""), C[code].name); b.type = "button";
+      b.appendChild(el("b", null, eur(x[metric]))); b.style.background = rampColor(t); b.style.color = t > 0.45 ? "#ffffff" : "#0b0b0b";
+      b.addEventListener("click", () => select(code)); refs.appendChild(b); } }
   const maxCost = Math.max(...codes.map(c => results[c].cost));
   const tb = $("rows"); tb.replaceChildren();
   for (const code of codes) {
     const c = C[code], x = results[code], tr = el("tr", code === selected ? "sel" : null);
     tr.append(el("td", null, c.name), el("td", null, eur(x.gross)), el("td", null, eur(x.cost)));
-    tr.append(el("td", "hide-s", "€" + (x.cost / x.net).toFixed(2)));
+    tr.append(el("td", "hide-s", "×" + (x.cost / x.net).toFixed(2)));
     const bc = el("td", "barcell hide-s"), bar = el("div", "bar");
     bar.style.width = (100 * x.cost / maxCost) + "%";
     for (const [k, col] of [["net", "--net"], ["tax", "--tax"], ["ee", "--ee"], ["er", "--er"]]) {
@@ -1717,7 +1744,7 @@ function renderDetail() {
   const d = $("detail"); if (!selected || !results[selected]) { d.hidden = true; return; }
   const c = C[selected], x = results[selected], k = c.eurPerUnit / 12; d.hidden = false; d.replaceChildren();
   d.append(el("h3", null, c.name + " · " + c.city + " · rules of " + c.taxYear));
-  const loc = c.currency === "EUR" ? "" : " Local currency: " + c.currency + ", 1 " + c.currency + " = €" + c.eurPerUnit + (c.fxNote ? " (" + c.fxNote + ")." : ".");
+  const loc = c.currency === "EUR" ? "" : " Local currency: " + c.currency + ", 1 " + c.currency + " = €" + (+c.eurPerUnit.toPrecision(5)) + (c.fxNote ? " (" + c.fxNote + ")." : ".");
   d.append(el("p", "note", "Gross " + eur(x.gross) + ", total cost " + eur(x.cost) + " per month for " + eur(x.net) + " net." + loc));
   const cols = el("div", "cols");
   const b = el("div"); b.append(el("h4", null, "Monthly breakdown")); const t = el("table", "bd");
@@ -1736,11 +1763,26 @@ function renderDetail() {
     w.appendChild(u); cols.appendChild(w); }
   d.appendChild(cols);
 }
+function setCurrency(next) {
+  const euros = (+$("net").value || 0) * FX[cur];
+  cur = next;
+  const step = nice(50 / FX[cur]), r = v => Math.round(v / FX[cur] / step) * step;
+  for (const [id, lo, hi] of [["net", 800, 12000], ["netr", 1000, 8000]]) { const i = $(id); i.step = step; i.min = r(lo); i.max = r(hi); i.value = r(euros); }
+  $("netlabel").textContent = "Net in the bank account, per month (" + cur + ")";
+  render();
+}
+for (const code of Object.keys(FX)) { const o = el("option", null, code); o.value = code; $("cur").appendChild(o); }
+$("cur").addEventListener("change", () => setCurrency($("cur").value));
 $("net").addEventListener("input", () => { $("netr").value = $("net").value; render(); });
 $("netr").addEventListener("input", () => { $("net").value = $("netr").value; render(); });
 for (const btn of document.querySelectorAll(".seg button")) btn.addEventListener("click", () => {
   metric = btn.dataset.m; for (const o of document.querySelectorAll(".seg button")) o.setAttribute("aria-pressed", o === btn ? "true" : "false"); render(); });
 render();
+// When the page is shown inside another page (?embed), tell the host its height so the frame can fit.
+if (window.parent !== window && "ResizeObserver" in window) {
+  const post = () => window.parent.postMessage({ type: "net-salary-height", height: Math.ceil(document.documentElement.getBoundingClientRect().height) }, "*");
+  new ResizeObserver(post).observe(document.documentElement); post();
+}
 </script>
 </body>
 </html>
