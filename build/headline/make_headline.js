@@ -79,7 +79,7 @@ td.c{font-weight:700}
 <tbody>${rows.map(r => `<tr><td><i style="background:${r.fill}"></i>${r.name}</td><td class="g">${eur(r.gross)}</td><td class="c">${eur(r.cost)}</td></tr>`).join("")}</tbody>
 </table>
 </div>
-<p class="foot">Per month, in euros. Net is the pay of the year after income tax, divided by 12. The same net does not buy the same cover. Basic health insurance is paid privately in the Netherlands and in Switzerland. The Italian cost includes deferred severance pay. Prototype, not for decisions.<br><b>Interactive map, rules and sources: viccharp.github.io/net-salary-europe</b></p>
+<p class="foot">Per month, in euros. Net is the pay of the year after income tax, divided by 12. The same net does not buy the same cover. Basic health insurance is paid privately in the Netherlands and in Switzerland. The Italian cost includes deferred severance pay. Prototype, not for decisions.<br><b>Interactive map, rules and sources: salary.victorcharpentier.com</b></p>
 </body></html>`;
 fs.mkdirSync(path.dirname(out), { recursive: true });
 fs.writeFileSync(out, html);

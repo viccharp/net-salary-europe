@@ -2,7 +2,7 @@
 
 Type the net pay that reaches an employee's bank account each month. The page shows, on a map of Europe, the gross salary and the total cost for the company in each country.
 
-**Page:** https://viccharp.github.io/net-salary-europe/
+**Page:** https://salary.victorcharpentier.com/
 
 This is a prototype. The figures are not for decisions.
 
