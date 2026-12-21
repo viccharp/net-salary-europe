@@ -126,6 +126,7 @@
       <div class="seg" role="group" aria-label="Measure" id="mseg">
         <button type="button" data-m="cost" aria-pressed="true">Total cost for the company</button>
         <button type="button" data-m="gross" aria-pressed="false">Gross salary</button>
+        <button type="button" data-m="price" aria-pressed="false">Price level</button>
       </div>
     </div>
     <div>
@@ -141,7 +142,7 @@
 
   <div class="card">
     <h2 id="maptitle"></h2>
-    <p class="note">Same person everywhere: single, 30 years old, no children, ordinary employee of a 20-person private company in the capital city (Zurich for Switzerland). Monthly figures are annual figures divided by 12.</p>
+    <p class="note" id="mapnote">Same person everywhere: single, 30 years old, no children, ordinary employee of a 20-person private company in the capital city (Zurich for Switzerland). Monthly figures are annual figures divided by 12.</p>
     <div class="mapwrap">
       <svg class="map" id="map" role="img" aria-label="Map of Europe coloured by the selected measure"></svg>
       <div id="tip"></div>
@@ -163,7 +164,7 @@
       <span><i style="background:var(--er)"></i>Employer contributions</span>
     </div>
     <div class="tblwrap"><table id="tbl">
-      <thead><tr><th>Country</th><th class="colnet">Net / month</th><th>Gross / month</th><th>Total cost / month</th><th>Cost ÷ net</th><th style="text-align:left">Split of the total cost</th><th>Checks</th></tr></thead>
+      <thead><tr><th>Country</th><th class="colnet">Net / month</th><th>Gross / month</th><th>Total cost / month</th><th>Cost ÷ net</th><th>Prices, EU = 100</th><th style="text-align:left">Split of the total cost</th><th>Checks</th></tr></thead>
       <tbody id="rows"></tbody>
     </table></div>
   </div>
@@ -203,6 +204,9 @@ const S = Object.assign({
   noPrice: "No price level for this country", noResult: "No result at this net pay", notCovered: "Not covered yet", noModule: "No country module is loaded.",
   mapTitle: (metric, net, col) => "Monthly " + (metric === "cost" ? "total cost for the company" : "gross salary") + (col ? " for the buying power of " + net + " at average EU prices" : " for " + net + " net"),
   // {net}, {lo} and {hi} are shown in bold
+  mapTitlePrice: year => "Price level, EU average = 100 (Eurostat, " + year + ")",
+  priceNote: "Household consumption, rents included. National averages, not city prices. Each level is moved to the exchange rate of this page.",
+  heroPrice: "What costs {net} at average EU prices costs from {lo} to {hi}.",
   heroCost: "To put {net} net in an employee's account each month, a company pays from {lo} to {hi}.",
   heroGross: "For {net} net each month, the gross salary runs from {lo} to {hi}.",
   heroColCost: "To give an employee what {net} a month buys at average EU prices, a company pays from {lo} to {hi}.",
@@ -281,7 +285,7 @@ function showTip(ev, m) {
   tip.replaceChildren(el("div", "t", tx(c ? c.name : m.name)));
   const row = (k, v) => { const r = el("div", "r"); r.append(el("span", null, k), el("b", null, v)); tip.appendChild(r); };
   if (c && x) { row(S.netMonth, eur(x.net)); row(S.grossMonth, eur(x.gross)); row(S.costMonth, eur(x.cost)); row(S.ratio, "×" + dec(x.cost / x.net, 2));
-    if (col) row(S.priceLevel, String(Math.round(PRICE[m.code])));
+    if ((col || metric === "price") && PRICE[m.code]) row(S.priceLevel, String(Math.round(PRICE[m.code])));
     if (under(m.code, x)) tip.appendChild(el("div", "w", S.underFloorTip)); }
   else tip.appendChild(el("div", "r", c ? (col && !PRICE[m.code] ? S.noPrice : S.noResult) : S.notCovered));
   const box = svg.getBoundingClientRect();
@@ -300,16 +304,23 @@ function render() {
     if (col && !PRICE[code]) continue;
     const x = solve(C[code], col ? net * PRICE[code] / 100 : net); if (x) results[code] = x;
   }
+  // The price level is a third thing the map can show. It does not depend on the typed net.
+  const byPrice = metric === "price";
+  for (const code of Object.keys(results)) { if (PRICE[code]) results[code].price = PRICE[code]; else if (byPrice) delete results[code]; }
   const codes = Object.keys(results).sort((a, b) => results[b][metric] - results[a][metric]);
-  $("maptitle").textContent = S.mapTitle(metric, eur(net), col);
+  const index = v => String(Math.round(v)), money = v => eur(v * FX[cur]);  // money: an amount already in the display currency
+  const mn = $("mapnote"); if (!mn.dataset.t) mn.dataset.t = mn.textContent;  // the profile note, kept for the two salary maps
+  mn.textContent = byPrice ? S.priceNote : mn.dataset.t;
+  $("maptitle").textContent = byPrice ? S.mapTitlePrice(REF.priceLevels.year) : S.mapTitle(metric, eur(net), col);
   $("tbl").classList.toggle("col", col);
   if (!codes.length) { $("hero").textContent = S.noModule; return; }
   const vals = codes.map(c => results[c][metric]), min = Math.min(...vals), max = Math.max(...vals);
   const hi = codes[0], lo = codes[codes.length - 1];
   const h = $("hero"); h.replaceChildren();
-  const amount = code => S.inCountry(eur(results[code][metric]), tx(C[code].name), code);
-  fill(h, S[(col ? "heroCol" : "hero") + (metric === "cost" ? "Cost" : "Gross")], { net: eur(net), lo: amount(lo), hi: amount(hi) });
-  $("smin").textContent = eur(min); $("smax").textContent = eur(max) + S.perMonth;
+  const amount = code => S.inCountry(byPrice ? money(Math.round(results[code].price)) : eur(results[code][metric]), tx(C[code].name), code);
+  if (byPrice) fill(h, S.heroPrice, { net: money(100), lo: amount(lo), hi: amount(hi) });
+  else fill(h, S[(col ? "heroCol" : "hero") + (metric === "cost" ? "Cost" : "Gross")], { net: eur(net), lo: amount(lo), hi: amount(hi) });
+  $("smin").textContent = byPrice ? index(min) : eur(min); $("smax").textContent = byPrice ? index(max) : eur(max) + S.perMonth;
   $("ramp").style.background = "linear-gradient(90deg," + RAMP.join(",") + ")";
   for (const code of Object.keys(C)) {
     const p = paths[code]; if (!p) continue;
@@ -317,14 +328,14 @@ function render() {
     if (!x) { p.style.fill = "var(--todo)"; if (labels[code]) labels[code].textContent = ""; continue; }
     const t = max > min ? (x[metric] - min) / (max - min) : 0.5;
     p.style.fill = rampColor(t); p.classList.toggle("sel", code === selected);
-    if (labels[code]) { labels[code].textContent = short(x[metric]); labels[code].setAttribute("fill", t > 0.45 ? "#ffffff" : "#0b0b0b"); }
+    if (labels[code]) { labels[code].textContent = byPrice ? index(x.price) : short(x[metric]); labels[code].setAttribute("fill", t > 0.45 ? "#ffffff" : "#0b0b0b"); }
   }
   const refs = $("refs"), out = codes.filter(c => C[c].region === "outside-europe");
   refs.hidden = !out.length; refs.replaceChildren();
   if (out.length) { refs.append(el("span", null, S.outside));
     for (const code of out) { const x = results[code], t = max > min ? (x[metric] - min) / (max - min) : 0.5;
       const b = el("button", "ref" + (code === selected ? " sel" : ""), tx(C[code].name)); b.type = "button";
-      b.appendChild(el("b", null, eur(x[metric]))); b.style.background = rampColor(t); b.style.color = t > 0.45 ? "#ffffff" : "#0b0b0b";
+      b.appendChild(el("b", null, byPrice ? index(x.price) : eur(x[metric]))); b.style.background = rampColor(t); b.style.color = t > 0.45 ? "#ffffff" : "#0b0b0b";
       b.addEventListener("click", () => select(code)); refs.appendChild(b); } }
   const maxCost = Math.max(...codes.map(c => results[c].cost));
   const tb = $("rows"); tb.replaceChildren();
@@ -332,7 +343,7 @@ function render() {
     const c = C[code], x = results[code], tr = el("tr", code === selected ? "sel" : null);
     const name = el("td", null, tx(c.name)); if (under(code, x)) name.appendChild(el("span", "flag", S.underFloor));
     tr.append(name, el("td", "colnet", eur(x.net)), el("td", null, eur(x.gross)), el("td", null, eur(x.cost)));
-    tr.append(el("td", null, "×" + dec(x.cost / x.net, 2)));
+    tr.append(el("td", null, "×" + dec(x.cost / x.net, 2)), el("td", null, PRICE[code] ? index(PRICE[code]) : "–"));
     const bc = el("td", "barcell"), bar = el("div", "bar");
     bar.style.width = (100 * x.cost / maxCost) + "%";
     for (const [k, col] of [["net", "--net"], ["tax", "--tax"], ["ee", "--ee"], ["er", "--er"]]) {
