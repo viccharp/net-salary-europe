@@ -27,15 +27,16 @@
   // Base for all three: wage subject to pension insurance, capped at BBG_RV_ALV.
   var U1 = 0.021, U2 = 0.0044, U3 = 0.0015;
   // Statutory accident insurance: rate depends on the trade association (BG) and risk class.
-  // Average of the commercial BGs 2024 = 1.09 % of payroll (DGUV, Bilanz 2024). No ceiling applied.
-  var UV_AVG = 0.0109;
+  // Average of the commercial BGs 2025 = 1.08 % of payroll (DGUV, figures 2025). Base capped at UV_CAP (SGB VII section 153).
+  var UV_AVG = 0.0108;
+  var UV_CAP = 120000;   // maximum insured earnings 2026, administration BG (VBG); other BGs 94 920 to 120 000 (DGUV)
   // Mini-job and transition zone (Übergangsbereich), 2026.
   var MINIJOB_LIMIT_M = 603;        // EUR/month (Barmer Rechengrößen 2026)
   var MIDIJOB_UPPER_M = 2000;       // EUR/month (§ 20 Abs. 2 SGB IV)
   var MIDIJOB_F = 0.6619;           // factor F 2026 = 28 % / 42.3 % (Barmer Rechengrößen 2026)
   // Mini-job employer flat rates (§ 249b SGB V, § 172 Abs. 3 SGB VI, § 40a EStG); employee tops
-  // up pension to 18.6 %. U1 of the Minijob-Zentrale: assumption, not verified for 2026.
-  var MINI_KV_ER = 0.13, MINI_RV_ER = 0.15, MINI_TAX_ER = 0.02, MINI_RV_EE = 0.036, MINI_U1 = 0.011;
+  // up pension to 18.6 %. U1 0.8 % and U2 0.22 %: Minijob-Zentrale 2026.
+  var MINI_KV_ER = 0.13, MINI_RV_ER = 0.15, MINI_TAX_ER = 0.02, MINI_RV_EE = 0.036, MINI_U1 = 0.008, MINI_U2 = 0.0022;
 
   // ---- Wage tax 2026 (Programmablaufplan 2026, BMF letter of 12.11.2025) --------------------
   var ANP = 1230;            // Arbeitnehmer-Pauschbetrag (§ 9a EStG)
@@ -85,8 +86,8 @@
       "Tax class I, no church tax, childless (care surcharge 0.6 %)",
       "Statutory health insurance at the 2026 average additional rate 2.9 %",
       "12 equal monthly wages; annual wage tax = assessed tax (single job)",
-      "U1/U2 at Techniker Krankenkasse 2026 rates (2.1 % / 0.44 %)",
-      "Accident insurance at the 2024 average of commercial BGs, 1.09 %",
+      "Employer with 20 employees: U1/U2 at Techniker Krankenkasse 2026 rates (2.1 % / 0.44 %); above 30 employees no U1",
+      "Accident insurance at the 2025 average of commercial BGs, 1.08 %, up to 120 000 EUR",
       "Mini-job and transition zone (below 2 000 EUR/month) simplified"
     ],
     caveats: [
@@ -97,12 +98,13 @@
       "No company pension or collective-agreement items (holiday or Christmas pay are part of the annual gross)."
     ],
     sources: [
-      { label: "BMF, Lohn- und Einkommensteuerrechner 2026, external XML interface (PAP 2026)", url: "https://www.bmf-steuerrechner.de/interface/2026Version1.xhtml" },
-      { label: "BMF, Programmablaufpläne Lohnsteuer 2026 (letter of 12.11.2025)", url: "https://www.haufe.de/steuern/finanzverwaltung/programmablaufplaene-zur-lohnsteuer-ab-2026_164_665400.html" },
+      { label: "BMF, Lohn- und Einkommensteuerrechner 2026", url: "https://www.bmf-steuerrechner.de/bl/bl2026/eingabeformbl2026.xhtml" },
+      { label: "EStG section 32a, income tax tariff from 2026", url: "https://www.gesetze-im-internet.de/estg/__32a.html" },
       { label: "Barmer, Rechengrößen der Sozialversicherung 2026", url: "https://www.barmer.de/firmenkunden/sozialversicherung/beitraege/rechengroessen-1003624" },
       { label: "BMG, durchschnittlicher Zusatzbeitragssatz 2026 = 2.9 % (BAnz AT 10.11.2025 B7)", url: "https://www.bundesanzeiger.de/pub/publication/oUJYVk8GYRXybnb9Y4h/content/oUJYVk8GYRXybnb9Y4h/BAnz%20AT%2010.11.2025%20B7.pdf" },
       { label: "TK, Insolvenzgeldumlage 2026 (0.15 %) and U1/U2 rates 2026", url: "https://www.tk.de/firmenkunden/service/fachthemen/fachthema-beitraege/insolvenzgeldumlage-2047584" },
-      { label: "DGUV, Bilanz 2024: average BG contribution rate 1.09 %", url: "https://www.dguv.de/de/mediencenter/pm/bilanz-2024.jsp" }
+      { label: "TK, Beiträge für Arbeitgeber 2026 (all rates, U1, U2, U3)", url: "https://www.tk.de/resource/blob/2206606/7445181694077ffa3c734446798a01f1/beitragstabelle-2026-data.pdf" },
+      { label: "DGUV, figures 2025: average BG contribution rate 1.08 %", url: "https://dguv.de/de/mediencenter/pm/zahlen-2025.jsp" }
     ],
     compute: function (grossAnnual) {
       var g = Math.max(0, grossAnnual), m = g / 12;
@@ -114,7 +116,7 @@
         var eeRv = g * MINI_RV_EE;
         add("Pension insurance (mini-job top-up)", "employee", eeRv);
         var erItems = [["Health insurance (mini-job flat)", MINI_KV_ER], ["Pension insurance (mini-job flat)", MINI_RV_ER],
-          ["Flat wage tax 2 % (paid by employer)", MINI_TAX_ER], ["U1 sick-pay levy", MINI_U1], ["U2 maternity levy", U2],
+          ["Flat wage tax 2 % (paid by employer)", MINI_TAX_ER], ["U1 sick-pay levy", MINI_U1], ["U2 maternity levy", MINI_U2],
           ["U3 insolvency levy", U3], ["Accident insurance (average)", UV_AVG]];
         erItems.forEach(function (it) { add(it[0], "employer", g * it[1]); er += g * it[1]; });
         ee = eeRv;
@@ -147,7 +149,7 @@
         add("Health insurance", "employer", erAmt.kv);
         add("Long-term care", "employer", erAmt.pv);
         var levies = [["U1 sick-pay levy", rvBase * U1], ["U2 maternity levy", rvBase * U2],
-          ["U3 insolvency levy", rvBase * U3], ["Accident insurance (average)", g * UV_AVG]];
+          ["U3 insolvency levy", rvBase * U3], ["Accident insurance (average)", Math.min(g, UV_CAP) * UV_AVG]];
         levies.forEach(function (it) { add(it[0], "employer", it[1]); });
         er = erAmt.rv + erAmt.alv + erAmt.kv + erAmt.pv + levies.reduce(function (s, it) { return s + it[1]; }, 0);
         var t = wageTax(g);
@@ -167,6 +169,8 @@
     // Expected nets: wage tax + solidarity surcharge from the BMF calculator interface (queried
     // 2026-12-21, LZZ=1, STKL=1, KVZ=2.90, PVZ=1), minus employee contributions at the official
     // 2026 rates and ceilings. 40 000: independent third-party calculator.
+    // 44 700, 66 700 and 111 400: complete Barmer cases, net and employer cost. The Barmer totals 55 258.29 / 82 454.57 / 132 011.62
+    // use U1 1.9 %, U2 0.42 %, U3 0.15 %. They are moved to the rates of this file, and accident insurance is added.
     tests: [
       { grossAnnual: 25000, expectedNetAnnual: 18311.50, expectedEmployerCostAnnual: null, tolerance: 0.01,
         source: "BMF interface 2026: LSt 1 251, Soli 0; SV 21.75 % = 5 437.50" },
@@ -175,7 +179,13 @@
       { grossAnnual: 80000, expectedNetAnnual: 48048.88, expectedEmployerCostAnnual: null, tolerance: 0.01,
         source: "BMF interface 2026: LSt 15 694, Soli 0; SV 16 257.13 (KV/PV capped at 69 750)" },
       { grossAnnual: 150000, expectedNetAnnual: 84850.89, expectedEmployerCostAnnual: null, tolerance: 0.01,
-        source: "BMF interface 2026: LSt 44 193, Soli 2 430.61; SV 18 525.50 (both ceilings)" }
+        source: "BMF interface 2026: LSt 44 193, Soli 2 430.61; SV 18 525.50 (both ceilings)" },
+      { grossAnnual: 44700, expectedNetAnnual: 29479.60, expectedEmployerCostAnnual: 55839.39, tolerance: 0.005,
+        source: "Barmer Sozialversicherungsrechner 2026; cost = Barmer total 55 258.29 moved to U1 2.1 %, U2 0.44 %, plus accident insurance 1.08 %" },
+      { grossAnnual: 66700, expectedNetAnnual: 40937.72, expectedEmployerCostAnnual: 83321.67, tolerance: 0.005,
+        source: "Barmer Sozialversicherungsrechner 2026; cost = Barmer total 82 454.57 moved to U1 2.1 %, U2 0.44 %, plus accident insurance 1.08 %" },
+      { grossAnnual: 111400, expectedNetAnnual: 63985.32, expectedEmployerCostAnnual: 133437.82, tolerance: 0.005,
+        source: "Barmer Sozialversicherungsrechner 2026; cost = Barmer total 132 011.62 moved to U1 2.1 %, U2 0.44 %, plus accident insurance 1.08 %" }
     ]
   };
 })(typeof window !== "undefined" ? window : globalThis);

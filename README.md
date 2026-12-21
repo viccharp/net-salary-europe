@@ -57,7 +57,7 @@ node build.js --out docs/index.html
 node build.js --lang fr --out docs/fr/index.html   # French page
 ```
 
-Each country is tested against an outside reference: an official calculator or table where one exists, an independent calculator otherwise. The reference of each test is written next to it in the country file. Only France, the United Kingdom, Italy and Iceland have an outside reference for the company cost.
+Each country is tested against an outside reference: an official calculator or table where one exists, an independent calculator otherwise. The reference of each test is written next to it in the country file. Only France, Germany, the United Kingdom, Italy and Iceland have an outside reference for the company cost.
 
 Known flaw: in Iceland two flat levies make the net drop over a narrow band near EUR 20,000 gross a year.
 
