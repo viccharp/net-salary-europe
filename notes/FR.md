@@ -50,7 +50,7 @@ Private company with 20 employees, no special regime. Tax year 2026. Confidence:
 - The mandatory 50 % refund of the public-transport pass. It depends on the employee's travel.
 - Meal vouchers, profit sharing, overtime, the "prime de partage de la valeur".
 - The "contribution différentielle sur les hauts revenus" (minimum 20 % tax rate on very high incomes). Not checked for 2026 income.
-- Part-time and below-Smic cases. A full-time gross below 21 876 EUR is not legal.
+- Part-time and below-Smic cases. The full-time legal minimum was 21 876 EUR a year on 1 January 2026 and is 22 768 EUR a year on the official page checked on 1 December 2026. The RGDU keeps the January value for all of 2026.
 
 ## Checks
 
@@ -94,9 +94,11 @@ Income tax at that point: about 1 013 EUR per year. RGDU: about 4 580 EUR per ye
 - Service-public.gouv.fr, RGDU: https://entreprendre.service-public.gouv.fr/vosdroits/F24542
 - Urssaf, réduction générale: https://www.urssaf.fr/accueil/employeur/beneficier-exonerations/reduction-generale-cotisation.html
 - Service-public.gouv.fr, barème de l'impôt sur le revenu: https://www.service-public.gouv.fr/particuliers/vosdroits/F1419
+- Service-public.gouv.fr, Smic (checked on 1 December 2026): https://www.service-public.gouv.fr/particuliers/vosdroits/F2300
 - Agirc-Arrco, calcul des cotisations: https://www.agirc-arrco.fr/mon-entreprise/calculer-et-declarer/calculer-les-cotisations-de-retraite-complementaire/
 - PSS 2026 (arrêté du 22/12/2025), relayed by Centre Inffo: https://www.centre-inffo.fr/site-droit-formation/plafond-de-la-securite-sociale-fixation-des-montants-pour-2026
 - Versement mobilité, Urssaf rate table (data.gouv.fr): https://www.data.gouv.fr/datasets/table-taux-vm-vma-vmrr
+- 2027 finance law, press report of its adoption: https://www.moneyvox.fr/impot/actualites/111729/abattement-des-retraites-donations-impots-tout-ce-que-change-le-budget-2027-definitivement-adopte
 - Barème 2027 on 2026 income, press report: https://www.toutsurmesfinances.com/actualites/a/bareme-de-l-impot-2027-sur-les-revenus-2026-finalement-releve-de-22-les-nouvelles-tranches
 
 ## About the Urssaf packages
@@ -110,7 +112,7 @@ Income tax at that point: about 1 013 EUR per year. RGDU: about 4 580 EUR per ye
 
 ## Not verified
 
-- Income-tax barème for 2026 income. The 2027 finance law (texte 49.3) indexes the brackets by about 2.2 % (11 855 / 30 230 / 86 438 / 185 919; décote 915). Its promulgation was not confirmed on 2026-12-21. The module keeps the 2026 finance-law barème (11 600 / 29 579 / 84 577 / 181 917), as the Urssaf rules do. Effect: the 2027 barème would lower the tax by about 60 EUR per year at 40 000 EUR gross (about 0.2 % of net).
+- Income-tax barème for 2026 income. The 2027 finance law (texte 49.3) indexes the brackets by about 2.2 % (11 855 / 30 230 / 86 438 / 185 919; décote 915). Its promulgation was not confirmed on 2026-12-21. The module keeps the 2026 finance-law barème (11 600 / 29 579 / 84 577 / 181 917), as the Urssaf rules do. The new brackets come from the press. Effect: the 2027 barème would raise the net by 59 EUR per year at 30 796 EUR gross (0.25 %), 152 EUR at 45 964 (0.46 %) and 152 EUR at 76 761 (0.30 %).
 - The 10 % deduction cap (14 555) and floor (509) and the décote (897) for 2026 income: same issue, taken from the Urssaf rules.
 - The versement mobilité rate of 3.20 % for Paris: read from secondary pages that quote the Urssaf table. The Urssaf search tool itself was not queried.
 - Agirc-Arrco, CSG, vieillesse and unemployment rates: taken from the Urssaf rules, not re-read on each official page.
