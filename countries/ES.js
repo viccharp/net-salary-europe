@@ -21,7 +21,11 @@
     { upTo: 91821.60, rate: 0.0125 },
     { upTo: Infinity, rate: 0.0146 }
   ];
-  var SOLID_EMPLOYEE_SHARE = 0.047 / 0.283; // Split in the same proportion as contingencias comunes (4,70 / 28,30). seg-social.es 2026.
+  var SOLID_EE_BRACKETS = [        // Employee part printed in Orden PJC/297/2026 art. 17.1: 0,19 / 0,21 / 0,24 %.
+    { upTo: 67335.84, rate: 0.0019 },
+    { upTo: 91821.60, rate: 0.0021 },
+    { upTo: Infinity, rate: 0.0024 }
+  ];
 
   // ---- IRPF 2026 (Ley 35/2006) ----
   var OTROS_GASTOS = 2000;         // Otros gastos deducibles, art. 19.2.f LIRPF (AEAT algoritmo retenciones 2026, GASTOSGEN).
@@ -39,6 +43,9 @@
   ];
   // Deducción por obtención de rendimientos del trabajo, DA 61ª LIRPF as amended by RDL 5/2026 (effects 01/01/2026).
   var DA61_MAX = 590.89, DA61_T1 = 17094, DA61_SLOPE = 0.2, DA61_T2 = 20048.45;
+  // Non-filing rule: one employer and pay up to 22 000 (art. 96 LIRPF). Withholding cap: 43 % of the pay above 15 876
+  // (art. 81 and 85.3 RIRPF, AEAT algoritmo retenciones 2026).
+  var NO_FILING_LIMIT = 22000, WH_FLOOR = 15876, WH_CAP = 0.43;
 
   function scale(x, brackets) {
     var tax = 0, lo = 0;
@@ -62,13 +69,13 @@
     assumptions: [
       "Permanent contract (indefinido), office job, Comunidad de Madrid resident",
       "IRPF: state scale + Madrid scale, personal minimums, 2 000 EUR other expenses, art. 20 reduction",
-      "Final IRPF of the year (Madrid withholding uses a higher generic scale; the difference is refunded)",
+      "Final IRPF of the year (Madrid withholding uses a higher generic scale; the difference is refunded). Up to 22 000 EUR no return is due: the withholding is final when it is lower",
       "Accident insurance (AT/EP): office-work rate 1.50 %",
       "Solidarity contribution above the maximum base included",
       "14 payments ignored: annual amounts only"
     ],
     caveats: [
-      "Monthly withholding is higher than the final tax in Madrid: the employee gets a refund in the following year",
+      "Monthly withholding is usually higher than the final tax in Madrid: the employee gets a refund in the following year",
       "AT/EP rate depends on the activity: 1.50 % for office work, up to about 7 % in construction",
       "Below the minimum wage (17 094 EUR/year in 2026) the minimum contribution base is not applied",
       "Madrid regional deductions (rent for under 35, etc.) are not included",
@@ -77,6 +84,7 @@
     sources: [
       { label: "BOE, Orden PJC/297/2026 (cotización 2026)", url: "https://www.boe.es/buscar/act.php?id=BOE-A-2026-7296" },
       { label: "Seguridad Social, Bases y tipos de cotización 2026", url: "https://www.seg-social.es/wps/portal/wss/internet/Trabajadores/CotizacionRecaudacionTrabajadores/36537" },
+      { label: "BOE, Real Decreto-ley 3/2026 (tarifa de primas AT/EP 2026)", url: "https://www.boe.es/eli/es/rdl/2026/02/03/3/con" },
       { label: "AEAT, Algoritmo de cálculo del tipo de retención 2026 (10/09/2026)", url: "https://sede.agenciatributaria.gob.es/static_files/Sede/Programas_ayuda/Retenciones/2026/Algoritmo%20Retenciones-2026_10sept.pdf" },
       { label: "AEAT, Novedades RDL 5/2026 (deducción DA 61ª)", url: "https://sede.agenciatributaria.gob.es/static_files/Sede/Actualidad/Novedades/2026/BOLINFORM%20_RDL_5_2026.pdf" },
       { label: "BOE, Ley 13/2023 de la Comunidad de Madrid (escala y mínimo autonómicos)", url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2024-5610" },
@@ -86,7 +94,7 @@
       var g = Math.max(0, grossAnnual);
       var base = Math.min(g, SS_MAX_BASE);
       var solidTotal = scale(g, [{ upTo: SS_MAX_BASE, rate: 0 }].concat(SOLID_BRACKETS));
-      var solidEe = solidTotal * SOLID_EMPLOYEE_SHARE;
+      var solidEe = scale(g, [{ upTo: SS_MAX_BASE, rate: 0 }].concat(SOLID_EE_BRACKETS));
       var solidEr = solidTotal - solidEe;
 
       var eeCC = EE_CC * base, eeDes = EE_DESEMPLEO * base, eeFp = EE_FP * base, eeMei = EE_MEI * base;
@@ -110,6 +118,14 @@
       if (g > 0 && g < DA61_T2) da61 = g <= DA61_T1 ? DA61_MAX : Math.max(0, DA61_MAX - DA61_SLOPE * (g - DA61_T1));
       da61 = Math.min(da61, cuotaState + cuotaMadrid);
       var incomeTax = cuotaState + cuotaMadrid - da61;
+      // One employer and pay up to 22 000: no return is due, so the withholding is final when it is lower.
+      // The withholding scale is twice the state scale.
+      var noFiling = 0;
+      if (g <= NO_FILING_LIMIT) {
+        var withheld = Math.min(2 * cuotaState, Math.max(0, (g - WH_FLOOR) * WH_CAP));
+        noFiling = Math.max(0, incomeTax - withheld);
+        incomeTax -= noFiling;
+      }
 
       var breakdown = [
         { label: "Common contingencies (pension, health, sickness)", side: "employee", amount: eeCC },
@@ -125,6 +141,7 @@
         { label: "IRPF Madrid part", side: "tax", amount: cuotaMadrid },
         { label: "Low-wage work deduction (DA 61ª)", side: "tax", amount: -da61 }
       ];
+      if (noFiling > 0) breakdown.push({ label: "No return due up to 22 000: withholding is final", side: "tax", amount: -noFiling });
       return {
         netAnnual: g - eeTotal - incomeTax,
         employerCostAnnual: g + erTotal,
@@ -137,7 +154,7 @@
     // Expected net = gross - SS employee (6.50 % up to the max base, Orden PJC/297/2026, plus solidarity share) - IRPF cuota from REAF 2026.
     // REAF example: "contribuyente que obtiene únicamente rentas del trabajo, soltero, menor de 65 años y sin hijos", Madrid.
     tests: [
-      { grossAnnual: 20000, expectedNetAnnual: 20000 - 1300.00 - 1772.00, expectedEmployerCostAnnual: null, tolerance: 0.01, source: "REAF 2026 Madrid 1 772,00 at 20 000 = AEAT withholding (non-filing rule under 22 000, not modelled, see note) + SS 6.50 %" },
+      { grossAnnual: 20000, expectedNetAnnual: 20000 - 1300.00 - 1772.00, expectedEmployerCostAnnual: null, tolerance: 0.01, source: "REAF 2026 Madrid 1 772,00 at 20 000 = AEAT withholding (non-filing rule under 22 000) + SS 6.50 %" },
       { grossAnnual: 25000, expectedNetAnnual: 25000 - 1625.00 - 3298.37, expectedEmployerCostAnnual: null, tolerance: 0.01, source: "REAF Panorama fiscalidad autonómica 2026, Madrid cuota 3 298,37 at 25 000 + SS 6.50 % (Orden PJC/297/2026)" },
       { grossAnnual: 30000, expectedNetAnnual: 30000 - 1950.00 - 4598.02, expectedEmployerCostAnnual: null, tolerance: 0.01, source: "REAF 2026, Madrid cuota 4 598,02 at 30 000 + SS 6.50 %" },
       { grossAnnual: 45000, expectedNetAnnual: 45000 - 2925.00 - 8881.46, expectedEmployerCostAnnual: null, tolerance: 0.01, source: "REAF 2026, Madrid cuota 8 881,46 at 45 000 + SS 6.50 %" },
