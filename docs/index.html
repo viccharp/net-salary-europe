@@ -84,6 +84,10 @@
   .refs .ref { border: 0; border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 13px; cursor: pointer; }
   .refs .ref.sel { outline: 2px solid #0b0b0b; outline-offset: 1px; }
   .refs .ref b { font-weight: 650; margin-left: 6px; }
+  .colnet { display: none; }
+  table.col .colnet { display: table-cell; }
+  .flag { font-size: 11px; color: #9a3d00; border: 1px solid #e7b48f; border-radius: 999px; padding: 1px 7px; margin-left: 8px; white-space: nowrap; }
+  #tip .w { color: #9a3d00; margin-top: 4px; }
   @media (max-width: 640px) { .hide-s { display: none; } td.barcell { min-width: 90px; } h1 { font-size: 20px; } }
 </style>
 </head>
@@ -98,8 +102,8 @@
     <div>
       <label for="net" id="netlabel">Net in the bank account, per month (EUR)</label>
       <div class="netbox">
-        <input id="net" type="number" min="800" max="12000" step="50" value="2000" inputmode="numeric">
-        <input id="netr" type="range" min="1000" max="8000" step="50" value="2000" aria-label="Net per month">
+        <input id="net" type="number" min="800" max="12000" step="50" value="3000" inputmode="numeric">
+        <input id="netr" type="range" min="1000" max="8000" step="50" value="3000" aria-label="Net per month">
       </div>
     </div>
     <div>
@@ -108,9 +112,16 @@
     </div>
     <div>
       <label>Colour the map by</label>
-      <div class="seg" role="group" aria-label="Measure">
+      <div class="seg" role="group" aria-label="Measure" id="mseg">
         <button type="button" data-m="cost" aria-pressed="true">Total cost for the company</button>
         <button type="button" data-m="gross" aria-pressed="false">Gross salary</button>
+      </div>
+    </div>
+    <div>
+      <label>Cost of living</label>
+      <div class="seg" role="group" aria-label="Cost of living" id="colseg">
+        <button type="button" data-col="0" aria-pressed="true">Not included</button>
+        <button type="button" data-col="1" aria-pressed="false">Included</button>
       </div>
     </div>
   </div>
@@ -140,8 +151,8 @@
       <span><i style="background:var(--ee)"></i>Employee contributions</span>
       <span><i style="background:var(--er)"></i>Employer contributions</span>
     </div>
-    <table>
-      <thead><tr><th>Country</th><th>Gross / month</th><th>Total cost / month</th><th class="hide-s">Cost ÷ net</th><th class="hide-s" style="text-align:left">Split of the total cost</th><th class="hide-s">Checks</th></tr></thead>
+    <table id="tbl">
+      <thead><tr><th>Country</th><th class="colnet">Net / month</th><th>Gross / month</th><th>Total cost / month</th><th class="hide-s">Cost ÷ net</th><th class="hide-s" style="text-align:left">Split of the total cost</th><th class="hide-s">Checks</th></tr></thead>
       <tbody id="rows"></tbody>
     </table>
   </div>
@@ -150,7 +161,9 @@
 
   <footer>
     <p>Everything is computed in this page, on your device. Nothing is sent and nothing is stored.</p>
-    <p>The euro is the reference. Every conversion, for a country or for the display currency, uses the ECB euro reference rate of one fixed date, shown in each country's details. Prices and living costs are not taken into account.</p>
+    <p>The euro is the reference. Every conversion, for a country or for the display currency, uses the ECB euro reference rate of one fixed date, shown in each country's details.</p>
+    <p>Living costs are left out unless you set "Cost of living" to "Included". Each country then gets the net that buys what the typed amount buys at average EU prices. The price levels are those of Eurostat for household consumption, rents included, year 2025, EU average = 100. They are national averages. A capital city costs more.</p>
+    <p>A country is marked when the typed net needs a gross under its full-time wage floor of 2026. The floor and its source are in the country's details.</p>
     <p>Each country's rules, assumptions and sources are listed in its details. "Checks" is my own confidence after comparing with outside references. The rules and the per-country notes are in the <a href="https://github.com/viccharp/net-salary-europe">source repository</a>.</p>
     <p>Map shapes: Natural Earth (public domain).</p>
   </footer>
@@ -1637,7 +1650,11 @@ const eur = v => (fmt[cur] || (fmt[cur] = new Intl.NumberFormat("en-GB", { style
 const short = v => { const u = v / FX[cur] / 1000; return (u >= 100 ? Math.round(u) : u.toFixed(1)) + "k"; };
 const nice = v => { const p = Math.pow(10, Math.floor(Math.log10(v))), m = v / p; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p; };
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-let metric = "cost", selected = null, results = {};
+const REF = {"priceLevels":{"what":"Price level index of household final consumption expenditure, rents included. National average, not a city.","reference":"EU27_2020 = 100","year":2025,"source":"Eurostat, purchasing power parities, table prc_ppp_ind_1, indicator PLI_EU27_2020, category E011","url":"https://ec.europa.eu/eurostat/databrowser/view/prc_ppp_ind_1/default/table","read":"2026-12-21 (table updated 2026-12-17)","values":{"CH":174.8,"DE":106.9,"ES":89,"FR":111.8,"GB":125.4,"IS":169,"IT":98,"NL":116.2,"NO":137.2,"US":133.3,"JP":92.1}},"wageFloors":{"what":"Lowest gross monthly pay of a full-time adult employee in 2026, in local currency. A typed net that needs less gross than this is flagged.","read":"2026-12-21","values":{"DE":{"monthly":2343,"kind":"law","basis":"legal minimum wage, second half of 2026, monthly figure of Eurostat (EUR 13.90 an hour)","url":"https://ec.europa.eu/eurostat/databrowser/view/earn_mw_cur/default/table"},"ES":{"monthly":1425,"kind":"law","basis":"legal minimum wage, second half of 2026, monthly figure of Eurostat (14 payments spread over 12 months)","url":"https://ec.europa.eu/eurostat/databrowser/view/earn_mw_cur/default/table"},"FR":{"monthly":1867,"kind":"law","basis":"legal minimum wage (Smic), second half of 2026, monthly figure of Eurostat (35 hours a week)","url":"https://ec.europa.eu/eurostat/databrowser/view/earn_mw_cur/default/table"},"NL":{"monthly":2338,"kind":"law","basis":"legal minimum wage, second half of 2026, monthly figure of Eurostat (36 hours a week; more for a 38 or 40 hour week)","url":"https://ec.europa.eu/eurostat/databrowser/view/earn_mw_cur/default/table"},"GB":{"monthly":2065.38,"kind":"law","basis":"National Living Wage, GBP 12.71 an hour from April 2026, at 37.5 hours a week","url":"https://www.gov.uk/government/publications/minimum-wage-rates-for-2026"},"IS":{"monthly":476379,"kind":"agreement","basis":"lowest starting rate of the general wage table of the SGS and SA collective agreement, April to December 2026. Iceland has no legal minimum wage","url":"https://www.sgs.is/kjaramal/almennur-vinnumarkadur/kauptaxtar/kauptaxtar-sgs-og-sa/"},"NO":{"kind":"none","basis":"No general legal minimum wage. Ten sectors have one. The lowest adult rate is NOK 215.29 an hour in hotels and restaurants (November 2026)","url":"https://www.arbeidstilsynet.no/arbeidsforhold/lonn/minstelonn/"},"CH":{"kind":"none","basis":"No minimum wage in the canton of Zurich in 2026. The city of Zurich starts one on 1 January 2027, at CHF 23.90 an hour","url":"https://www.stadt-zuerich.ch/de/lebenslagen/unterstuetzung-und-beratung/finanzielle-unterstuetzung/mindestlohn.html"},"IT":{"kind":"none","basis":"No legal minimum wage. Collective agreements set the pay scales; they are not in this page"}}}};  // price levels (Eurostat) and full-time wage floors, with their sources
+const PRICE = REF.priceLevels.values, FLOOR = REF.wageFloors.values;
+let metric = "cost", selected = null, results = {}, col = false;  // col: cost of living included
+// A wage floor exists and the gross of this result is under it.
+const under = (code, x) => { const f = FLOOR[code]; return !!(f && f.monthly && x.grossLocal / 12 < f.monthly - 0.5); };
 
 function hex2rgb(h) { return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); }
 function rampColor(t) {
@@ -1679,8 +1696,10 @@ function showTip(ev, m) {
   const tip = $("tip"), c = C[m.code], x = results[m.code];
   tip.replaceChildren(el("div", "t", c ? c.name : m.name));
   const row = (k, v) => { const r = el("div", "r"); r.append(el("span", null, k), el("b", null, v)); tip.appendChild(r); };
-  if (c && x) { row("Net / month", eur(x.net)); row("Gross / month", eur(x.gross)); row("Total cost / month", eur(x.cost)); row("Cost ÷ net", "×" + (x.cost / x.net).toFixed(2)); }
-  else tip.appendChild(el("div", "r", c ? "No result at this net pay" : "Not covered yet"));
+  if (c && x) { row("Net / month", eur(x.net)); row("Gross / month", eur(x.gross)); row("Total cost / month", eur(x.cost)); row("Cost ÷ net", "×" + (x.cost / x.net).toFixed(2));
+    if (col) row("Price level (EU = 100)", String(PRICE[m.code]));
+    if (under(m.code, x)) tip.appendChild(el("div", "w", "Under the full-time wage floor")); }
+  else tip.appendChild(el("div", "r", c ? (col && !PRICE[m.code] ? "No price level for this country" : "No result at this net pay") : "Not covered yet"));
   const box = svg.getBoundingClientRect();
   tip.style.display = "block";
   let left = ev.clientX - box.left + 14, top = ev.clientY - box.top + 14;
@@ -1692,18 +1711,25 @@ function showTip(ev, m) {
 function render() {
   const net = Math.max(0, +$("net").value || 0) * FX[cur];  // euros
   results = {};
-  for (const code of Object.keys(C)) { const x = solve(C[code], net); if (x) results[code] = x; }
+  // With the cost of living included, each country gets the net that buys what the typed amount buys at average EU prices.
+  for (const code of Object.keys(C)) {
+    if (col && !PRICE[code]) continue;
+    const x = solve(C[code], col ? net * PRICE[code] / 100 : net); if (x) results[code] = x;
+  }
   const codes = Object.keys(results).sort((a, b) => results[b][metric] - results[a][metric]);
   const label = metric === "cost" ? "total cost for the company" : "gross salary";
-  $("maptitle").textContent = "Monthly " + label + " for " + eur(net) + " net";
+  $("maptitle").textContent = "Monthly " + label + (col ? " for the buying power of " + eur(net) + " at average EU prices" : " for " + eur(net) + " net");
+  $("tbl").classList.toggle("col", col);
   if (!codes.length) { $("hero").textContent = "No country module is loaded."; return; }
   const vals = codes.map(c => results[c][metric]), min = Math.min(...vals), max = Math.max(...vals);
   const hi = codes[0], lo = codes[codes.length - 1];
   const h = $("hero"); h.replaceChildren();
-  h.append("To put ", el("b", null, eur(net)), " net in an employee's account each month, a company pays from ",
-    el("b", null, eur(results[lo].cost) + " in " + C[lo].name), " to ", el("b", null, eur(results[hi].cost) + " in " + C[hi].name), ".");
-  if (metric === "gross") { h.replaceChildren(); h.append("For ", el("b", null, eur(net)), " net each month, the gross salary runs from ",
-    el("b", null, eur(results[lo].gross) + " in " + C[lo].name), " to ", el("b", null, eur(results[hi].gross) + " in " + C[hi].name), "."); }
+  const what = metric === "cost" ? "cost" : "gross";
+  const range = [el("b", null, eur(results[lo][what]) + " in " + C[lo].name), " to ", el("b", null, eur(results[hi][what]) + " in " + C[hi].name), "."];
+  if (col) h.append("To give an employee what ", el("b", null, eur(net)), " a month buys at average EU prices, ",
+    metric === "cost" ? "a company pays from " : "the gross salary runs from ", ...range);
+  else if (metric === "cost") h.append("To put ", el("b", null, eur(net)), " net in an employee's account each month, a company pays from ", ...range);
+  else h.append("For ", el("b", null, eur(net)), " net each month, the gross salary runs from ", ...range);
   $("smin").textContent = eur(min); $("smax").textContent = eur(max) + " / month";
   $("ramp").style.background = "linear-gradient(90deg," + RAMP.join(",") + ")";
   for (const code of Object.keys(C)) {
@@ -1725,7 +1751,8 @@ function render() {
   const tb = $("rows"); tb.replaceChildren();
   for (const code of codes) {
     const c = C[code], x = results[code], tr = el("tr", code === selected ? "sel" : null);
-    tr.append(el("td", null, c.name), el("td", null, eur(x.gross)), el("td", null, eur(x.cost)));
+    const name = el("td", null, c.name); if (under(code, x)) name.appendChild(el("span", "flag", "under the wage floor"));
+    tr.append(name, el("td", "colnet", eur(x.net)), el("td", null, eur(x.gross)), el("td", null, eur(x.cost)));
     tr.append(el("td", "hide-s", "×" + (x.cost / x.net).toFixed(2)));
     const bc = el("td", "barcell hide-s"), bar = el("div", "bar");
     bar.style.width = (100 * x.cost / maxCost) + "%";
@@ -1746,6 +1773,13 @@ function renderDetail() {
   d.append(el("h3", null, c.name + " · " + c.city + " · rules of " + c.taxYear));
   const loc = c.currency === "EUR" ? "" : " Local currency: " + c.currency + ", 1 " + c.currency + " = €" + (+c.eurPerUnit.toPrecision(5)) + (c.fxNote ? " (" + c.fxNote + ")." : ".");
   d.append(el("p", "note", "Gross " + eur(x.gross) + ", total cost " + eur(x.cost) + " per month for " + eur(x.net) + " net." + loc));
+  if (col) d.append(el("p", "note", "Prices in " + c.name + " are at " + PRICE[selected] + " (EU average = 100, Eurostat, " + REF.priceLevels.year + "). So " + eur(x.net) +
+    " net buys there what " + eur(x.net * 100 / PRICE[selected]) + " buys at average EU prices."));
+  const f = FLOOR[selected];
+  if (f) { const p = el("p", "note", f.monthly ? "Full-time wage floor in 2026: " + eur(f.monthly * c.eurPerUnit) + " gross per month (" + f.basis + ")." +
+      (under(selected, x) ? " The gross of this page is under it, so this net is not a legal full-time pay." : "") : f.basis + ".");
+    if (/^https?:\/\//.test(f.url || "")) { const a = el("a", null, "Source"); a.href = f.url; a.target = "_blank"; a.rel = "noopener noreferrer"; p.append(" ", a); }
+    d.append(p); }
   const cols = el("div", "cols");
   const b = el("div"); b.append(el("h4", null, "Monthly breakdown")); const t = el("table", "bd");
   const line = (lab, v, bold) => { const r = el("tr"); const a = el("td", null, lab), z = el("td", null, eur(v)); if (bold) { a.style.fontWeight = z.style.fontWeight = 650; } r.append(a, z); t.appendChild(r); };
@@ -1768,16 +1802,26 @@ function setCurrency(next) {
   cur = next;
   const step = nice(50 / FX[cur]), r = v => Math.round(v / FX[cur] / step) * step;
   for (const [id, lo, hi] of [["net", 800, 12000], ["netr", 1000, 8000]]) { const i = $(id); i.step = step; i.min = r(lo); i.max = r(hi); i.value = r(euros); }
-  $("netlabel").textContent = "Net in the bank account, per month (" + cur + ")";
+  setLabel();
   render();
+}
+function setLabel() { $("netlabel").textContent = (col ? "Buying power per month, at average EU prices (" : "Net in the bank account, per month (") + cur + ")"; }
+function setCol(on) {
+  col = on;
+  for (const o of document.querySelectorAll("#colseg button")) o.setAttribute("aria-pressed", (o.dataset.col === "1") === col ? "true" : "false");
+  setLabel(); render();
 }
 for (const code of Object.keys(FX)) { const o = el("option", null, code); o.value = code; $("cur").appendChild(o); }
 $("cur").addEventListener("change", () => setCurrency($("cur").value));
 $("net").addEventListener("input", () => { $("netr").value = $("net").value; render(); });
 $("netr").addEventListener("input", () => { $("net").value = $("netr").value; render(); });
-for (const btn of document.querySelectorAll(".seg button")) btn.addEventListener("click", () => {
-  metric = btn.dataset.m; for (const o of document.querySelectorAll(".seg button")) o.setAttribute("aria-pressed", o === btn ? "true" : "false"); render(); });
-render();
+for (const btn of document.querySelectorAll("#mseg button")) btn.addEventListener("click", () => {
+  metric = btn.dataset.m; for (const o of document.querySelectorAll("#mseg button")) o.setAttribute("aria-pressed", o === btn ? "true" : "false"); render(); });
+for (const btn of document.querySelectorAll("#colseg button")) btn.addEventListener("click", () => setCol(btn.dataset.col === "1"));
+// Optional start values in the address: ?net=3000 (euros) and ?col=1 (cost of living included).
+const Q = new URLSearchParams(location.search), q = +Q.get("net");
+if (q >= 800 && q <= 12000) { $("net").value = q; $("netr").value = q; }
+setCol(Q.get("col") === "1");
 // When the page is shown inside another page (?embed), tell the host its height so the frame can fit.
 if (window.parent !== window && "ResizeObserver" in window) {
   const post = () => window.parent.postMessage({ type: "net-salary-height", height: Math.ceil(document.documentElement.getBoundingClientRect().height) }, "*");

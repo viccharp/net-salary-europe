@@ -25,14 +25,24 @@ The same net does not buy the same cover. Read the "Traps for a comparison" sect
 - The Italian company cost includes the TFR, a severance accrual paid to the employee later.
 - The British net comes after the minimum workplace pension contribution.
 - Collective-agreement and sector schemes are left out everywhere.
-- Prices and living costs are ignored.
+- Prices differ. The page has a "Cost of living" switch for this, described below. It uses national averages; a capital city costs more.
+
+## Cost of living and wage floors
+
+- **Cost of living.** With the switch on "Included", the amount you type is a buying power at average EU prices. Each country gets the net that buys the same things: typed amount x price level / 100. The page then shows what that net costs the company. The price levels are those of Eurostat for household final consumption expenditure, rents included, year 2025, EU average = 100.
+- **Wage floors.** A country is marked when the net you type needs a gross under its full-time wage floor of 2026. France, Germany, Spain, the Netherlands and the United Kingdom have a legal minimum wage. For Iceland the floor is the lowest rate of the general SGS and SA collective agreement. Norway, Switzerland (Zurich) and Italy have no general legal minimum in 2026 and are never marked.
+- Both data sets are in `build/reference_data.json`, each value with its source.
+
+Start values can be set in the address: `?net=3500`, `?col=1` (cost of living included), `?embed` (no page frame, for an iframe).
 
 ## How it works
 
 - `countries/XX.js`: one dependency-free file of rules per country. Each rate and threshold is a named constant with its source. Each file carries its own reference tests.
 - `notes/XX.md`: how the country computes pay, what the file includes and leaves out, the checks, the sources, and what was not verified.
 - `SPEC_COUNTRY_MODULE.md`: the common profile and the file format.
-- `src/template.html` + `build.js`: the page. The build inlines the country files and the map into one self-contained HTML file. The page finds the gross by bisection on the net.
+- `src/template.html` + `build.js`: the page. The build inlines the country files, the map and the reference data into one self-contained HTML file. The page finds the gross by bisection on the net.
+- `build/reference_data.json`: price levels and wage floors, with their sources.
+- `build/headline/make_headline.js`: the fixed-size page behind the shareable image `docs/net-salary-map.png`.
 - `docs/index.html`: the built page, served by GitHub Pages.
 
 Everything runs in the browser. Nothing is sent and nothing is stored.
