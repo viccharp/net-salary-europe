@@ -27,7 +27,7 @@
   // ---------- Workplace pension, automatic enrolment, statutory minimum ----------
   // Qualifying earnings band 2026/27: 6 240 to 50 270; earnings trigger 10 000 (DWP review of the AE thresholds
   // for 2026/27, December 2025: all unchanged). Minimum total 8 % of qualifying earnings, employer at least 3 %
-  // (Pensions Act 2008 s.20; The Pensions Regulator).
+  // (Pensions Act 2008 s.20; GOV.UK, "Workplace pensions: what you, your employer and the government pay").
   var AE_LOWER = 6240, AE_UPPER = 50270, AE_TRIGGER = 10000;
   var AE_EMPLOYER = 0.03;
   var AE_EMPLOYEE_GROSS = 0.05; // includes basic-rate tax relief
@@ -66,18 +66,21 @@
       "No student loan; no apprenticeship levy (pay bill under 3 million GBP)"
     ],
     caveats: [
-      "The employee may opt out of the pension: net pay then rises by 4 % of qualifying earnings and the employer saves 3 %",
+      "The employee's pension contribution (4 % of qualifying earnings, plus 1 % government top-up) is savings, yet it is deducted from net pay here. An employee who opts out keeps the 4 % and the employer saves 3 %",
       "A company of 20 employees can usually claim the Employment Allowance (10 500 GBP/year off its employer NI bill), not included here",
-      "The employee's pension contribution (4 % of qualifying earnings, plus 1 % government top-up) is savings, yet it is deducted from net pay here",
-      "Higher-rate taxpayers can reclaim extra pension relief through self-assessment (up to about 440 GBP/year at 67 000): not included",
+      "Employers' liability insurance is compulsory but bought from an insurer at a price that depends on the company: not included in the cost",
+      "Above 50 270 GBP, extra pension tax relief (about 440 GBP/year at 67 000) is not included: it must be claimed, or is automatic if the employer takes the contribution before income tax",
       "Council tax (local tax on the home, paid by the resident, single-person discount 25 %) is not a payroll item and is not deducted"
     ],
     sources: [
       { label: "HMRC, Rates and thresholds for employers 2026 to 2027", url: "https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027" },
-      { label: "DWP, Review of the automatic enrolment earnings trigger and qualifying earnings band for 2026/27", url: "https://www.gov.uk/government/publications/review-of-the-automatic-enrolment-earnings-trigger-and-qualifying-earnings-band-for-202627" },
-      { label: "The Pensions Regulator, automatic enrolment earnings thresholds and contributions", url: "https://www.thepensionsregulator.gov.uk/employers/new-employers/im-an-employer-who-has-to-provide-a-pension/declare-your-compliance/ongoing-duties-for-employers/earnings-thresholds" },
+      { label: "DWP, Review of the automatic enrolment earnings trigger and qualifying earnings band for 2026/27", url: "https://www.gov.uk/government/publications/review-of-the-automatic-enrolment-earnings-trigger-and-qualifying-earnings-band-for-202627/review-of-the-automatic-enrolment-earnings-trigger-and-qualifying-earnings-band-for-202627" },
+      { label: "The Pensions Regulator, automatic enrolment earnings thresholds 2026-2027", url: "https://www.thepensionsregulator.gov.uk/employers/new-employers/im-an-employer-who-has-to-provide-a-pension/declare-your-compliance/ongoing-duties-for-employers/earnings-thresholds" },
+      { label: "GOV.UK, Workplace pensions: what you, your employer and the government pay", url: "https://www.gov.uk/workplace-pensions/what-you-your-employer-and-the-government-pay" },
       { label: "GOV.UK, Income Tax rates and Personal Allowances (taper above 100 000)", url: "https://www.gov.uk/income-tax-rates/income-over-100000" },
       { label: "ECB, euro reference rates, GBP", url: "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/eurofxref-graph-gbp.en.html" },
+      { label: "HMRC, PAYE Tax Calculator 2026/27", url: "https://www.tax.service.gov.uk/estimate-paye-take-home-pay" },
+      { label: "HMRC, employer and employee National Insurance calculator 2026/27", url: "https://www.tax.service.gov.uk/guidance/work-out-employer-employee-national-insurance-contributions" },
       { label: "listentotaxman.com, UK tax calculator 2026/27 (reference values for tests)", url: "https://listentotaxman.com/" }
     ],
     compute: function (grossAnnual) {
@@ -115,11 +118,15 @@
     // employer NI). It uses PAYE free pay 12 579 for code 1257L (vs statutory 12 570: 1.80 GBP more net).
     // The calculator has no auto-enrolment mode, so the statutory pension is added by hand:
     // expected net = calculator net - 4 % x qualifying earnings; expected cost = gross + calculator employer NI + 3 % x QE.
+    // The cases at 37 500, 56 000 and 93 500 use the official HMRC calculators and the same pension by hand.
     tests: [
       { grossAnnual: 21000, expectedNetAnnual: 18641.40 - 590.40, expectedEmployerCostAnnual: 21000 + 2400 + 442.80, tolerance: 0.01, source: "listentotaxman 2026/27 (net 18 641.40, er NI 2 400) + AE minimum on QE 14 760" },
       { grossAnnual: 33500, expectedNetAnnual: 27641.40 - 1090.40, expectedEmployerCostAnnual: 33500 + 4275 + 817.80, tolerance: 0.01, source: "listentotaxman 2026/27 (net 27 641.40, er NI 4 275) + AE minimum on QE 27 260" },
       { grossAnnual: 67000, expectedNetAnnual: 49421 - 1761.20, expectedEmployerCostAnnual: 67000 + 9300 + 1320.90, tolerance: 0.01, source: "listentotaxman 2026/27 (net 49 421, er NI 9 300) + AE minimum on QE 44 030" },
-      { grossAnnual: 120000, expectedNetAnnual: 76161 - 1761.20, expectedEmployerCostAnnual: 120000 + 17250 + 1320.90, tolerance: 0.01, source: "listentotaxman 2026/27 (net 76 161, er NI 17 250; PA taper) + AE minimum on QE 44 030" }
+      { grossAnnual: 120000, expectedNetAnnual: 76161 - 1761.20, expectedEmployerCostAnnual: 120000 + 17250 + 1320.90, tolerance: 0.01, source: "listentotaxman 2026/27 (net 76 161, er NI 17 250; PA taper) + AE minimum on QE 44 030" },
+      { grossAnnual: 37500, expectedNetAnnual: 30521.40 - 1250.40, expectedEmployerCostAnnual: 37500 + 12 * 406.50 + 937.80, tolerance: 0.005, source: "HMRC PAYE Tax Calculator 2026/27 and HMRC CA38 monthly table A + AE minimum" },
+      { grossAnnual: 56000, expectedNetAnnual: 43041 - 1761.20, expectedEmployerCostAnnual: 56000 + 12 * 637.50 + 1320.90, tolerance: 0.005, source: "HMRC PAYE Tax Calculator 2026/27 and HMRC CA38 monthly table A + AE minimum" },
+      { grossAnnual: 93500, expectedNetAnnual: 64791 - 1761.20, expectedEmployerCostAnnual: 93500 + 12 * 1106.20 + 1320.90, tolerance: 0.005, source: "HMRC PAYE Tax Calculator and HMRC NI calculator 2026/27 + AE minimum" }
     ]
   };
 })(typeof window !== "undefined" ? window : globalThis);
