@@ -21,11 +21,12 @@
   .proto { display: inline-block; font-size: 12px; color: var(--ink2); border: 1px solid var(--border);
     border-radius: 999px; padding: 2px 10px; margin-bottom: 10px; background: var(--surface); }
   .controls { display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: end; margin: 0 0 16px; }
+  .controls > div { min-width: 0; max-width: 100%; }
   .controls label { display: block; font-size: 12px; color: var(--ink2); margin-bottom: 4px; }
   .netbox { display: flex; align-items: center; gap: 10px; }
   .netbox input[type=number] { font: inherit; font-size: 22px; font-weight: 650; width: 130px; padding: 6px 10px;
     border: 1px solid var(--axis); border-radius: 8px; background: var(--surface); color: var(--ink); }
-  .netbox input[type=range] { width: 220px; accent-color: var(--net); }
+  .netbox input[type=range] { width: 220px; flex-shrink: 1; min-width: 0; accent-color: var(--net); }
   .seg { display: inline-flex; border: 1px solid var(--axis); border-radius: 8px; overflow: hidden; background: var(--surface); }
   .seg button { font: inherit; border: 0; background: transparent; padding: 7px 12px; cursor: pointer; color: var(--ink2); }
   .seg button[aria-pressed=true] { background: var(--ink); color: #fff; }
@@ -88,7 +89,9 @@
   table.col .colnet { display: table-cell; }
   .flag { font-size: 11px; color: #9a3d00; border: 1px solid #e7b48f; border-radius: 999px; padding: 1px 7px; margin-left: 8px; white-space: nowrap; }
   #tip .w { color: #9a3d00; margin-top: 4px; }
-  @media (max-width: 640px) { .hide-s { display: none; } td.barcell { min-width: 90px; } h1 { font-size: 20px; } }
+  .tblwrap { overflow-x: auto; }
+  @media (max-width: 640px) { .hide-s { display: none; } td.barcell { min-width: 90px; } h1 { font-size: 20px; }
+    th, td { padding-left: 5px; padding-right: 5px; } th:first-child, td:first-child { padding-left: 0; white-space: normal; } th:last-child, td:last-child { padding-right: 0; } }
 </style>
 </head>
 <body>
@@ -151,10 +154,10 @@
       <span><i style="background:var(--ee)"></i>Employee contributions</span>
       <span><i style="background:var(--er)"></i>Employer contributions</span>
     </div>
-    <table id="tbl">
-      <thead><tr><th>Country</th><th class="colnet">Net / month</th><th>Gross / month</th><th>Total cost / month</th><th class="hide-s">Cost ÷ net</th><th class="hide-s" style="text-align:left">Split of the total cost</th><th class="hide-s">Checks</th></tr></thead>
+    <div class="tblwrap"><table id="tbl">
+      <thead><tr><th>Country</th><th class="colnet">Net<span class="hide-s"> / month</span></th><th>Gross<span class="hide-s"> / month</span></th><th>Total cost<span class="hide-s"> / month</span></th><th class="hide-s">Cost ÷ net</th><th class="hide-s" style="text-align:left">Split of the total cost</th><th class="hide-s">Checks</th></tr></thead>
       <tbody id="rows"></tbody>
-    </table>
+    </table></div>
   </div>
 
   <div class="card" id="detail" hidden></div>
