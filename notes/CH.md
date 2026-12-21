@@ -17,7 +17,7 @@ Steps for the tax (same logic in the official ESTV calculator):
 1. Net salary = gross minus employee social contributions.
 2. Deduct other professional expenses: 3 % of net salary, min 2 000, max 4 000 (federal and Zurich).
 3. Deduct the flat insurance premium deduction: federal 1 800, Zurich 2 900 (with pillar 2). Without pillar 2: 2 700 and 4 350.
-4. Federal tax: single tariff of art. 36 DBG, 2026 version.
+4. Federal tax: single tariff of art. 36 DBG, 2026 version. A tax below CHF 25 is not levied (art. 36 al. 3).
 5. Zurich "simple tax": Grundtarif of § 35 StG, 2026 version. Multiply by the canton rate (95 %) and the city rate (119 %).
 6. Add the Zurich personal tax of CHF 24.
 
@@ -31,6 +31,7 @@ Steps for the tax (same logic in the official ESTV calculator):
 
 - Mandatory basic health insurance. It is paid privately: about CHF 5 500-6 000 per year for an adult in Zurich city with the CHF 300 deductible. Example 2026 premiums, region 1: CSS CHF 493.40/month, Atupri CHF 491.80/month (bonus.ch, deductible 300, no accident cover).
 - BVG risk and admin premiums (often 1-2 % of coordinated salary). The ESTV calculator leaves them out too.
+- BVG security fund levy: 0.11 % of coordinated salary, plus 0.002 % on another base. It is mandatory for pension funds, at most CHF 71 per year here. How it is shared between employer and employee was not found.
 - Pension above the legal minimum. Many real plans insure salary above 90 720 too.
 - Commuting and meal deductions. They need proof of costs, so they are not "standard".
 - Church tax, wealth tax, pillar 3a.
@@ -46,10 +47,12 @@ Reference: ESTV Steuerrechner, tax year 2026, 8001 Zürich, single, 30, no child
 | 65 000 | 53 693 | 53 687 | 0.01 % |
 | 90 000 | 71 767 | 71 766 | 0.00 % |
 | 100 000 | 78 520 | 78 762 | +0.31 % |
-| 150 000 | 111 275 | 112 723 | +1.30 % |
+| 168 193 (taxable income mode) | 124 504 | 124 502 | 0.00 % |
+| 150 000 (not in `tests`) | 111 275 | 112 723 | +1.30 % |
 
 The tax engine reproduces the ESTV amounts to the franc (canton, city and federal lines checked by hand at 30 000 and 100 000).
 Above CHF 90 720 the gap comes from the pension. ESTV adds 3.5 % employee pension on salary above 90 720 (extra-mandatory). The module keeps the legal minimum.
+At 168 193 the calculator was given the taxable income (canton 147 907, federal 149 007). The pension base is then the same on both sides. The calculator tax is 30 303 and the contributions at the legal minimum are 13 386.
 No official reference exists for the employer cost.
 
 ## Traps for a comparison with other countries
@@ -59,7 +62,9 @@ No official reference exists for the employer cost.
 - Local tax depends strongly on the commune. Zurich city (119 %) is mid-range in the canton. Zug or Schwyz communes tax much less.
 - Pension is a large part of the deductions and stays the employee's capital. Other countries treat pension as tax.
 - NBU and FAK rates depend on the insurer and the fund. Real NBU rates run from about 0.4 % to 1.5 %.
+- The accident rates are office rates: 0.12 % (work) + 0.4 % (non-work) = 0.52 %. The accident statistics give about 1.6 % of insured payroll for both parts over all sectors, supplements included.
 - Net pay falls slightly when salary crosses the BVG entry threshold (CHF 22 680). This is a real legal step.
+- Net pay also falls by about CHF 24 near CHF 24 010 of gross, where the direct federal tax reaches CHF 25 and starts to be levied. This is a legal step too.
 
 ## Sources (accessed 2026-12-21)
 
@@ -71,7 +76,9 @@ No official reference exists for the employer cost.
 - SVA Zürich, Lohndeklaration 2026 (ALV ceiling 148 200): https://svazurich.ch/content/dam/sva-dokumente/2000_ak/2800_vb/2800_vb1_lohndeklaration_2026_023.051.pdf
 - SVA Zürich, Verwaltungskostenbeiträge ab 2026: https://svazurich.ch/content/dam/sva-dokumente/2000_ak/2800_vb/2800_vb1_verwaltungskostenbeitraege_ab_2026.pdf
 - Kanton Zürich, Berufsbildungsfonds: https://www.zh.ch/de/bildung/berufslehre/berufsbildungsfonds.html
-- Swissmem, Sozialversicherungsbeiträge 2026: https://www.swissmem.ch/de/wissen/personalwesen/arbeitsrecht/sozialversicherungsbeitraege-2026.html
+- BSV, Wichtige Masszahlen im Bereich der beruflichen Vorsorge 2026: https://www.bsv.admin.ch/dam/de/sd-web/GZplHByBJoFc/Internet_Masszahlenarticles_25_26_d.pdf
+- Sicherheitsfonds BVG, contribution rates 2026: https://sfbvg.ch/en/currently/news-messages/article/contribution-rates-2026
+- Unfallstatistik UVG, Schlüsselzahlen: https://www.unfallstatistik.ch/d/neuza/schluesselzahlen_d.htm
 - Informationsstelle AHV/IV, Sozialversicherungen in der Schweiz, Änderungen 2026: https://www.shop.ahv-iv.ch/data/docs/de/82816/Update-%C2%ABSozialversicherungen-in-der-Schweiz%C2%BB-Stand-1.-Januar-2026.pdf
 - Kanton Zürich, Prämienverbilligung 2026 (mean premium): https://www.zh.ch/de/news-uebersicht/medienmitteilungen/2025/09/kanton-legt-praemienverbilligungen-2026-fest.html
 - ECB reference rates, 18.12.2026: https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html
