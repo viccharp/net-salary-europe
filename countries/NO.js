@@ -23,7 +23,7 @@
 
   // ---------- Employer side ----------
   // Arbeidsgiveravgift zone I (Oslo): 14.1 %. Skatteetaten "Arbeidsgiveravgift" satser 2026.
-  // The extra 5 % on pay above NOK 750 000 was abolished from 2025 (Skatteetaten: "Ekstra arbeidsgiveravgift - UTGÅTT").
+  // The extra 5 % on high pay was abolished from 2025 (Skatteetaten: "Ekstra arbeidsgiveravgift - UTGÅTT").
   var EMPLOYER_NIC_RATE = 0.141;
   // Mandatory occupational pension (OTP): at least 2 % of salary up to 12 G (OTP-loven § 4, Lovdata).
   // No lower bound since 2022 (pension from the first krone).
@@ -63,13 +63,16 @@
     caveats: [
       "Many employers pay more than the 2 % OTP minimum; collective agreements often require more",
       "Union dues, commuting and interest deductions would lower the tax; not included",
-      "Wealth tax is not included"
+      "Wealth tax is not included",
+      "Mandatory occupational injury insurance (yrkesskadeforsikring) and the pension disability-waiver premium are paid by the employer and are not included; insurers set the price",
+      "A pilot tax allowance for randomly selected people born 1991-2006 is not included; it is worth up to NOK 27 500 a year and ends at NOK 657 500 of income"
     ],
     sources: [
       { label: "Skatteetaten, Forskuddsutskrivingen 2026 (rates and thresholds 2026)", url: "https://www.skatteetaten.no/en/rettskilder/type/uttalelser/uttalelser/forskuddsutskrivingen-2026/" },
       { label: "Skatteetaten, satser: trygdeavgift, minstefradrag, personfradrag, arbeidsgiveravgift (2026)", url: "https://www.skatteetaten.no/satser/arbeidsgiveravgift/?year=2026" },
       { label: "Lovdata, Lov om obligatorisk tjenestepensjon § 4", url: "https://lovdata.no/dokument/NL/lov/2005-12-21-124" },
       { label: "NAV, Grunnbeløpet i folketrygden (G 2026)", url: "https://www.nav.no/grunnbelopet" },
+      { label: "Skatteetaten, Tax calculator 2026", url: "https://skattekalkulator.formueinntekt.skatt.skatteetaten.no/" },
       { label: "Smartepenger.no, Skatteberegning for lønnsmottakere 2026 (independent calculator, used for checks)", url: "https://www.smartepenger.no/kalkulatorer/3819-skatteberegning-for-lonnsmottakere-2026" },
       { label: "ECB euro foreign exchange reference rates, 18.12.2026", url: "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html" }
     ],
@@ -107,6 +110,7 @@
     },
     // Expected net = gross - total tax ("Sum skatt", trygdeavgift included) from smartepenger.no 2026 wage-earner
     // calculator / 2026 table, no deductions other than minstefradrag. Read on 2026-12-21.
+    // The last three cases come from the official Skatteetaten calculator.
     tests: [
       { grossAnnual: 350000, expectedNetAnnual: 289817, expectedEmployerCostAnnual: null, tolerance: 0.01,
         source: "smartepenger.no calculator 2026: sum skatt 60 183" },
@@ -115,7 +119,13 @@
       { grossAnnual: 1000000, expectedNetAnnual: 694131, expectedEmployerCostAnnual: null, tolerance: 0.01,
         source: "smartepenger.no table 'Skatt på lønnsinntekt' 2026: sum skatt 305 869" },
       { grossAnnual: 1300000, expectedNetAnnual: 854930, expectedEmployerCostAnnual: null, tolerance: 0.01,
-        source: "smartepenger.no calculator 2026: sum skatt 445 070" }
+        source: "smartepenger.no calculator 2026: sum skatt 445 070" },
+      { grossAnnual: 537136, expectedNetAnnual: 414075, expectedEmployerCostAnnual: null, tolerance: 0.005,
+        source: "Skatteetaten tax calculator 2026: estimated tax 123 061" },
+      { grossAnnual: 801695, expectedNetAnnual: 582308, expectedEmployerCostAnnual: null, tolerance: 0.005,
+        source: "Skatteetaten tax calculator 2026: estimated tax 219 387" },
+      { grossAnnual: 1338831, expectedNetAnnual: 875744, expectedEmployerCostAnnual: null, tolerance: 0.005,
+        source: "Skatteetaten tax calculator 2026: estimated tax 463 087" }
     ]
   };
 })(typeof window !== "undefined" ? window : globalThis);
