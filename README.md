@@ -43,7 +43,8 @@ Start values can be set in the address: `?net=3500`, `?col=1` (cost of living in
 - `src/template.html` + `build.js`: the page. The build inlines the country files, the map and the reference data into one self-contained HTML file. The page finds the gross by bisection on the net.
 - `build/reference_data.json`: price levels and wage floors, with their sources.
 - `build/headline/make_headline.js`: the fixed-size page behind the shareable image `docs/net-salary-map.png`.
-- `docs/index.html`: the built page, served by GitHub Pages.
+- `src/lang/fr/`: the French texts. `page.json` holds the markup, `ui.js` the script, `countries.json` the texts of the country files. The French build stops when an English text has no translation.
+- `docs/index.html` and `docs/fr/index.html`: the built pages, English and French, served by GitHub Pages.
 
 Everything runs in the browser. Nothing is sent and nothing is stored.
 
@@ -53,6 +54,7 @@ Everything runs in the browser. Nothing is sent and nothing is stored.
 node test.js          # all countries
 node test.js FR ES    # some countries
 node build.js --out docs/index.html
+node build.js --lang fr --out docs/fr/index.html   # French page
 ```
 
 Each country is tested against an outside reference: an official calculator or table where one exists, an independent calculator otherwise. The reference of each test is written next to it in the country file. Only France, the United Kingdom, Italy and Iceland have an outside reference for the company cost.

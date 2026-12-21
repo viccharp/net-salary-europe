@@ -18,6 +18,7 @@
   main { max-width: 1080px; margin: 0 auto; padding: 20px 16px 48px; }
   h1 { font-size: 24px; margin: 0 0 4px; font-weight: 650; }
   .sub { color: var(--ink2); margin: 0 0 16px; }
+  .lang { float: right; font-size: 13px; color: var(--ink2); }
   .proto { display: inline-block; font-size: 12px; color: var(--ink2); border: 1px solid var(--border);
     border-radius: 999px; padding: 2px 10px; margin-bottom: 10px; background: var(--surface); }
   .controls { display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: end; margin: 0 0 16px; }
@@ -79,7 +80,7 @@
   footer p { margin: 0 0 4px; }
   html.embed body { background: transparent; }
   html.embed main { padding: 0; max-width: none; }
-  html.embed h1, html.embed .sub, html.embed .proto, html.embed footer { display: none; }
+  html.embed h1, html.embed .sub, html.embed .proto, html.embed .lang, html.embed footer { display: none; }
   select#cur { font: inherit; font-size: 15px; padding: 9px 10px; border: 1px solid #c9c9c9; border-radius: 8px; background: #fff; color: inherit; }
   .refs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; font-size: 13px; }
   .refs .ref { border: 0; border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 13px; cursor: pointer; }
@@ -97,6 +98,7 @@
 <body>
 <script>if (new URLSearchParams(location.search).has("embed")) document.documentElement.classList.add("embed");</script>
 <main>
+  <a class="lang" id="lang" href="fr/">Français</a>
   <span class="proto">Prototype · figures are not for decisions</span>
   <h1>What does a net salary cost in Europe?</h1>
   <p class="sub">Type the net pay that reaches the bank account each month. The map shows what the same net costs in each country.</p>
@@ -133,7 +135,7 @@
 
   <div class="card">
     <h2 id="maptitle"></h2>
-    <p class="note">Same person everywhere: single, 30 years old, no children, ordinary employee of a 20-person private company in the capital city. Monthly figures are annual figures divided by 12.</p>
+    <p class="note">Same person everywhere: single, 30 years old, no children, ordinary employee of a 20-person private company in the capital city (Zurich for Switzerland). Monthly figures are annual figures divided by 12.</p>
     <div class="mapwrap">
       <svg class="map" id="map" role="img" aria-label="Map of Europe coloured by the selected measure"></svg>
       <div id="tip"></div>
@@ -174,6 +176,7 @@
 
 <script>
 /*__COUNTRIES__*/
+/*__L10N__*/
 </script>
 <script>
 const MAP = /*__MAP__*/null;
@@ -184,11 +187,42 @@ const $ = id => document.getElementById(id);
 const FX = { EUR: 1 };  // euros per unit of each currency, from the country modules (ECB reference rates)
 for (const c of Object.values(C)) if (c.currency && !(c.currency in FX)) FX[c.currency] = c.eurPerUnit;
 let cur = "EUR";
+const L10N = globalThis.SALARY_L10N || null;  // texts of another language, put here by the build; null: English
+const LOCALE = L10N ? L10N.locale : "en-GB";
+const tx = s => (L10N && L10N.text[s]) || s;  // a text of a country file or a country name of the map, in the language of the page
+const S = Object.assign({
+  decimal: ".", perMonth: " / month",
+  netMonth: "Net / month", grossMonth: "Gross / month", costMonth: "Total cost / month", ratio: "Cost ÷ net",
+  priceLevel: "Price level (EU = 100)", underFloorTip: "Under the full-time wage floor", underFloor: "under the wage floor",
+  noPrice: "No price level for this country", noResult: "No result at this net pay", notCovered: "Not covered yet", noModule: "No country module is loaded.",
+  mapTitle: (metric, net, col) => "Monthly " + (metric === "cost" ? "total cost for the company" : "gross salary") + (col ? " for the buying power of " + net + " at average EU prices" : " for " + net + " net"),
+  // {net}, {lo} and {hi} are shown in bold
+  heroCost: "To put {net} net in an employee's account each month, a company pays from {lo} to {hi}.",
+  heroGross: "For {net} net each month, the gross salary runs from {lo} to {hi}.",
+  heroColCost: "To give an employee what {net} a month buys at average EU prices, a company pays from {lo} to {hi}.",
+  heroColGross: "To give an employee what {net} a month buys at average EU prices, the gross salary runs from {lo} to {hi}.",
+  inCountry: (amount, name, code) => amount + " in " + name,
+  outside: "Outside Europe, for reference:",
+  barTitle: (net, tax, ee, er) => "Net " + net + " · income tax " + tax + " · employee contributions " + ee + " · employer contributions " + er,
+  conf: { high: "high", medium: "medium", low: "low" },
+  detailTitle: (name, city, year) => name + " · " + city + " · rules of " + year,
+  detailSum: (gross, cost, net) => "Gross " + gross + ", total cost " + cost + " per month for " + net + " net.",
+  localCurrency: (cur, rate, note) => " Local currency: " + cur + ", 1 " + cur + " = €" + rate + (note ? " (" + note + ")." : "."),
+  detailPrice: (code, name, level, year, moved, net, eq) => "Prices in " + name + " are at " + level + " (EU average = 100, Eurostat, " + year + (moved ? ", moved to the exchange rate of this page" : "") + "). So " + net + " net buys there what " + eq + " buys at average EU prices.",
+  floor: (amount, basis) => "Full-time wage floor in 2026: " + amount + " gross per month (" + basis + ").",
+  floorUnder: " The gross of this page is under it, so this net is not a legal full-time pay.",
+  source: "Source", sources: "Sources", breakdown: "Monthly breakdown", assumed: "What is assumed", notIn: "What is not in the number",
+  totalCost: "Total cost for the company", grossSalary: "Gross salary", netBank: "Net in the bank account",
+  labelNet: "Net in the bank account, per month (", labelCol: "Buying power per month, at average EU prices (",
+}, L10N && L10N.ui);
 const fmt = {};
-const eur = v => (fmt[cur] || (fmt[cur] = new Intl.NumberFormat("en-GB", { style: "currency", currency: cur, maximumFractionDigits: 0 }))).format(v / FX[cur]);
-const short = v => { const u = v / FX[cur] / 1000; return (u >= 100 ? Math.round(u) : u.toFixed(1)) + "k"; };
+const eur = v => (fmt[cur] || (fmt[cur] = new Intl.NumberFormat(LOCALE, { style: "currency", currency: cur, maximumFractionDigits: 0 }))).format(v / FX[cur]);
+const dec = (v, n) => v.toFixed(n).replace(".", S.decimal);
+const short = v => { const u = v / FX[cur] / 1000; return (u >= 100 ? Math.round(u) : dec(u, 1)) + "k"; };
 const nice = v => { const p = Math.pow(10, Math.floor(Math.log10(v))), m = v / p; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p; };
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+// Puts a sentence in a node. The parts named in braces are shown in bold.
+const fill = (node, sentence, parts) => { for (const s of sentence.split(/(\{\w+\})/)) { const m = /^\{(\w+)\}$/.exec(s); if (s) node.append(m ? el("b", null, parts[m[1]]) : s); } };
 const REF = /*__REF__*/null;  // price levels (Eurostat) and full-time wage floors, with their sources
 const FLOOR = REF.wageFloors.values;
 // Eurostat states the price level of a year at the average exchange rate of that year. This page converts at a later rate,
@@ -238,12 +272,12 @@ for (const m of MAP.countries) if (C[m.code] && m.a > 700 && m.c && LABEL_AT[m.c
 }
 function showTip(ev, m) {
   const tip = $("tip"), c = C[m.code], x = results[m.code];
-  tip.replaceChildren(el("div", "t", c ? c.name : m.name));
+  tip.replaceChildren(el("div", "t", tx(c ? c.name : m.name)));
   const row = (k, v) => { const r = el("div", "r"); r.append(el("span", null, k), el("b", null, v)); tip.appendChild(r); };
-  if (c && x) { row("Net / month", eur(x.net)); row("Gross / month", eur(x.gross)); row("Total cost / month", eur(x.cost)); row("Cost ÷ net", "×" + (x.cost / x.net).toFixed(2));
-    if (col) row("Price level (EU = 100)", String(PRICE[m.code]));
-    if (under(m.code, x)) tip.appendChild(el("div", "w", "Under the full-time wage floor")); }
-  else tip.appendChild(el("div", "r", c ? (col && !PRICE[m.code] ? "No price level for this country" : "No result at this net pay") : "Not covered yet"));
+  if (c && x) { row(S.netMonth, eur(x.net)); row(S.grossMonth, eur(x.gross)); row(S.costMonth, eur(x.cost)); row(S.ratio, "×" + dec(x.cost / x.net, 2));
+    if (col) row(S.priceLevel, String(Math.round(PRICE[m.code])));
+    if (under(m.code, x)) tip.appendChild(el("div", "w", S.underFloorTip)); }
+  else tip.appendChild(el("div", "r", c ? (col && !PRICE[m.code] ? S.noPrice : S.noResult) : S.notCovered));
   const box = svg.getBoundingClientRect();
   tip.style.display = "block";
   let left = ev.clientX - box.left + 14, top = ev.clientY - box.top + 14;
@@ -261,20 +295,15 @@ function render() {
     const x = solve(C[code], col ? net * PRICE[code] / 100 : net); if (x) results[code] = x;
   }
   const codes = Object.keys(results).sort((a, b) => results[b][metric] - results[a][metric]);
-  const label = metric === "cost" ? "total cost for the company" : "gross salary";
-  $("maptitle").textContent = "Monthly " + label + (col ? " for the buying power of " + eur(net) + " at average EU prices" : " for " + eur(net) + " net");
+  $("maptitle").textContent = S.mapTitle(metric, eur(net), col);
   $("tbl").classList.toggle("col", col);
-  if (!codes.length) { $("hero").textContent = "No country module is loaded."; return; }
+  if (!codes.length) { $("hero").textContent = S.noModule; return; }
   const vals = codes.map(c => results[c][metric]), min = Math.min(...vals), max = Math.max(...vals);
   const hi = codes[0], lo = codes[codes.length - 1];
   const h = $("hero"); h.replaceChildren();
-  const what = metric === "cost" ? "cost" : "gross";
-  const range = [el("b", null, eur(results[lo][what]) + " in " + C[lo].name), " to ", el("b", null, eur(results[hi][what]) + " in " + C[hi].name), "."];
-  if (col) h.append("To give an employee what ", el("b", null, eur(net)), " a month buys at average EU prices, ",
-    metric === "cost" ? "a company pays from " : "the gross salary runs from ", ...range);
-  else if (metric === "cost") h.append("To put ", el("b", null, eur(net)), " net in an employee's account each month, a company pays from ", ...range);
-  else h.append("For ", el("b", null, eur(net)), " net each month, the gross salary runs from ", ...range);
-  $("smin").textContent = eur(min); $("smax").textContent = eur(max) + " / month";
+  const amount = code => S.inCountry(eur(results[code][metric]), tx(C[code].name), code);
+  fill(h, S[(col ? "heroCol" : "hero") + (metric === "cost" ? "Cost" : "Gross")], { net: eur(net), lo: amount(lo), hi: amount(hi) });
+  $("smin").textContent = eur(min); $("smax").textContent = eur(max) + S.perMonth;
   $("ramp").style.background = "linear-gradient(90deg," + RAMP.join(",") + ")";
   for (const code of Object.keys(C)) {
     const p = paths[code]; if (!p) continue;
@@ -286,26 +315,26 @@ function render() {
   }
   const refs = $("refs"), out = codes.filter(c => C[c].region === "outside-europe");
   refs.hidden = !out.length; refs.replaceChildren();
-  if (out.length) { refs.append(el("span", null, "Outside Europe, for reference:"));
+  if (out.length) { refs.append(el("span", null, S.outside));
     for (const code of out) { const x = results[code], t = max > min ? (x[metric] - min) / (max - min) : 0.5;
-      const b = el("button", "ref" + (code === selected ? " sel" : ""), C[code].name); b.type = "button";
+      const b = el("button", "ref" + (code === selected ? " sel" : ""), tx(C[code].name)); b.type = "button";
       b.appendChild(el("b", null, eur(x[metric]))); b.style.background = rampColor(t); b.style.color = t > 0.45 ? "#ffffff" : "#0b0b0b";
       b.addEventListener("click", () => select(code)); refs.appendChild(b); } }
   const maxCost = Math.max(...codes.map(c => results[c].cost));
   const tb = $("rows"); tb.replaceChildren();
   for (const code of codes) {
     const c = C[code], x = results[code], tr = el("tr", code === selected ? "sel" : null);
-    const name = el("td", null, c.name); if (under(code, x)) name.appendChild(el("span", "flag", "under the wage floor"));
+    const name = el("td", null, tx(c.name)); if (under(code, x)) name.appendChild(el("span", "flag", S.underFloor));
     tr.append(name, el("td", "colnet", eur(x.net)), el("td", null, eur(x.gross)), el("td", null, eur(x.cost)));
-    tr.append(el("td", "hide-s", "×" + (x.cost / x.net).toFixed(2)));
+    tr.append(el("td", "hide-s", "×" + dec(x.cost / x.net, 2)));
     const bc = el("td", "barcell hide-s"), bar = el("div", "bar");
     bar.style.width = (100 * x.cost / maxCost) + "%";
     for (const [k, col] of [["net", "--net"], ["tax", "--tax"], ["ee", "--ee"], ["er", "--er"]]) {
       if (x[k] <= 0) continue; const s = el("span"); s.style.flex = x[k] + " 0 0"; s.style.background = "var(" + col + ")"; bar.appendChild(s);
     }
-    bar.title = "Net " + eur(x.net) + " · income tax " + eur(x.tax) + " · employee contributions " + eur(x.ee) + " · employer contributions " + eur(x.er);
+    bar.title = S.barTitle(eur(x.net), eur(x.tax), eur(x.ee), eur(x.er));
     bc.appendChild(bar); tr.appendChild(bc);
-    const cf = el("td", "hide-s"); cf.appendChild(el("span", "conf" + (c.confidence === "low" ? " low" : ""), c.confidence || "?")); tr.appendChild(cf);
+    const cf = el("td", "hide-s"); cf.appendChild(el("span", "conf" + (c.confidence === "low" ? " low" : ""), S.conf[c.confidence] || "?")); tr.appendChild(cf);
     tr.addEventListener("click", () => select(code)); tb.appendChild(tr);
   }
   renderDetail();
@@ -314,30 +343,28 @@ function select(code) { selected = selected === code ? null : code; render(); if
 function renderDetail() {
   const d = $("detail"); if (!selected || !results[selected]) { d.hidden = true; return; }
   const c = C[selected], x = results[selected], k = c.eurPerUnit / 12; d.hidden = false; d.replaceChildren();
-  d.append(el("h3", null, c.name + " · " + c.city + " · rules of " + c.taxYear));
-  const loc = c.currency === "EUR" ? "" : " Local currency: " + c.currency + ", 1 " + c.currency + " = €" + (+c.eurPerUnit.toPrecision(5)) + (c.fxNote ? " (" + c.fxNote + ")." : ".");
-  d.append(el("p", "note", "Gross " + eur(x.gross) + ", total cost " + eur(x.cost) + " per month for " + eur(x.net) + " net." + loc));
-  if (col) d.append(el("p", "note", "Prices in " + c.name + " are at " + Math.round(PRICE[selected]) + " (EU average = 100, Eurostat, " + REF.priceLevels.year + (c.currency === "EUR" ? "" : ", moved to the exchange rate of this page") + "). So " + eur(x.net) +
-    " net buys there what " + eur(x.net * 100 / PRICE[selected]) + " buys at average EU prices."));
+  d.append(el("h3", null, S.detailTitle(tx(c.name), tx(c.city), c.taxYear)));
+  const loc = c.currency === "EUR" ? "" : S.localCurrency(c.currency, String(+c.eurPerUnit.toPrecision(5)).replace(".", S.decimal), tx(c.fxNote || "").replace(/\.$/, ""));
+  d.append(el("p", "note", S.detailSum(eur(x.gross), eur(x.cost), eur(x.net)) + loc));
+  if (col) d.append(el("p", "note", S.detailPrice(selected, tx(c.name), Math.round(PRICE[selected]), REF.priceLevels.year, c.currency !== "EUR", eur(x.net), eur(x.net * 100 / PRICE[selected]))));
   const f = FLOOR[selected];
-  if (f) { const p = el("p", "note", f.monthly ? "Full-time wage floor in 2026: " + eur(f.monthly * c.eurPerUnit) + " gross per month (" + f.basis + ")." +
-      (under(selected, x) ? " The gross of this page is under it, so this net is not a legal full-time pay." : "") : f.basis + ".");
-    if (/^https?:\/\//.test(f.url || "")) { const a = el("a", null, "Source"); a.href = f.url; a.target = "_blank"; a.rel = "noopener noreferrer"; p.append(" ", a); }
+  if (f) { const p = el("p", "note", f.monthly ? S.floor(eur(f.monthly * c.eurPerUnit), tx(f.basis)) + (under(selected, x) ? S.floorUnder : "") : tx(f.basis) + ".");
+    if (/^https?:\/\//.test(f.url || "")) { const a = el("a", null, S.source); a.href = f.url; a.target = "_blank"; a.rel = "noopener noreferrer"; p.append(" ", a); }
     d.append(p); }
   const cols = el("div", "cols");
-  const b = el("div"); b.append(el("h4", null, "Monthly breakdown")); const t = el("table", "bd");
+  const b = el("div"); b.append(el("h4", null, S.breakdown)); const t = el("table", "bd");
   const line = (lab, v, bold) => { const r = el("tr"); const a = el("td", null, lab), z = el("td", null, eur(v)); if (bold) { a.style.fontWeight = z.style.fontWeight = 650; } r.append(a, z); t.appendChild(r); };
-  line("Total cost for the company", x.cost, true);
-  for (const it of x.r.breakdown.filter(i => i.side === "employer")) line("− " + it.label, it.amount * k);
-  line("Gross salary", x.gross, true);
-  for (const it of x.r.breakdown.filter(i => i.side === "employee")) line("− " + it.label, it.amount * k);
-  for (const it of x.r.breakdown.filter(i => i.side === "tax")) line("− " + it.label, it.amount * k);
-  line("Net in the bank account", x.net, true);
+  line(S.totalCost, x.cost, true);
+  for (const it of x.r.breakdown.filter(i => i.side === "employer")) line("− " + tx(it.label), it.amount * k);
+  line(S.grossSalary, x.gross, true);
+  for (const it of x.r.breakdown.filter(i => i.side === "employee")) line("− " + tx(it.label), it.amount * k);
+  for (const it of x.r.breakdown.filter(i => i.side === "tax")) line("− " + tx(it.label), it.amount * k);
+  line(S.netBank, x.net, true);
   b.appendChild(t); cols.appendChild(b);
-  const list = (title, arr) => { if (!arr || !arr.length) return; const w = el("div"); w.append(el("h4", null, title)); const u = el("ul"); for (const s of arr) u.appendChild(el("li", null, s)); w.appendChild(u); cols.appendChild(w); };
-  list("What is assumed", c.assumptions); list("What is not in the number", c.caveats);
-  if (c.sources && c.sources.length) { const w = el("div"); w.append(el("h4", null, "Sources")); const u = el("ul");
-    for (const s of c.sources) { const li = el("li"), a = el("a", null, s.label); if (/^https?:\/\//.test(s.url || "")) { a.href = s.url; a.target = "_blank"; a.rel = "noopener noreferrer"; } li.appendChild(a); u.appendChild(li); }
+  const list = (title, arr) => { if (!arr || !arr.length) return; const w = el("div"); w.append(el("h4", null, title)); const u = el("ul"); for (const s of arr) u.appendChild(el("li", null, tx(s))); w.appendChild(u); cols.appendChild(w); };
+  list(S.assumed, c.assumptions); list(S.notIn, c.caveats);
+  if (c.sources && c.sources.length) { const w = el("div"); w.append(el("h4", null, S.sources)); const u = el("ul");
+    for (const s of c.sources) { const li = el("li"), a = el("a", null, tx(s.label)); if (/^https?:\/\//.test(s.url || "")) { a.href = s.url; a.target = "_blank"; a.rel = "noopener noreferrer"; } li.appendChild(a); u.appendChild(li); }
     w.appendChild(u); cols.appendChild(w); }
   d.appendChild(cols);
 }
@@ -349,7 +376,7 @@ function setCurrency(next) {
   setLabel();
   render();
 }
-function setLabel() { $("netlabel").textContent = (col ? "Buying power per month, at average EU prices (" : "Net in the bank account, per month (") + cur + ")"; }
+function setLabel() { $("netlabel").textContent = (col ? S.labelCol : S.labelNet) + cur + ")"; }
 function setCol(on) {
   col = on;
   for (const o of document.querySelectorAll("#colseg button")) o.setAttribute("aria-pressed", (o.dataset.col === "1") === col ? "true" : "false");
@@ -362,6 +389,8 @@ $("netr").addEventListener("input", () => { $("net").value = $("netr").value; re
 for (const btn of document.querySelectorAll("#mseg button")) btn.addEventListener("click", () => {
   metric = btn.dataset.m; for (const o of document.querySelectorAll("#mseg button")) o.setAttribute("aria-pressed", o === btn ? "true" : "false"); render(); });
 for (const btn of document.querySelectorAll("#colseg button")) btn.addEventListener("click", () => setCol(btn.dataset.col === "1"));
+// The link to the other language keeps the typed net and the cost-of-living switch.
+$("lang").addEventListener("click", ev => { const a = ev.currentTarget; a.href = a.getAttribute("href").split("?")[0] + "?net=" + Math.round((+$("net").value || 0) * FX[cur]) + (col ? "&col=1" : ""); });
 // Optional start values in the address: ?net=3000 (euros) and ?col=1 (cost of living included).
 const Q = new URLSearchParams(location.search), q = +Q.get("net");
 if (q >= 800 && q <= 12000) { $("net").value = q; $("netr").value = q; }

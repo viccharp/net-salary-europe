@@ -1,0 +1,138 @@
+[
+ [
+  "<html lang=\"en\">",
+  "<html lang=\"fr\">"
+ ],
+ [
+  "<title>What does a net salary cost in Europe?</title>",
+  "<title>Combien coûte un salaire net en Europe ?</title>"
+ ],
+ [
+  "<a class=\"lang\" id=\"lang\" href=\"fr/\">Français</a>",
+  "<a class=\"lang\" id=\"lang\" href=\"../\">English</a>"
+ ],
+ [
+  ">Prototype · figures are not for decisions</span>",
+  ">Prototype · chiffres indicatifs, à ne pas utiliser pour décider</span>"
+ ],
+ [
+  "<h1>What does a net salary cost in Europe?</h1>",
+  "<h1>Combien coûte un salaire net en Europe ?</h1>"
+ ],
+ [
+  ">Type the net pay that reaches the bank account each month. The map shows what the same net costs in each country.</p>",
+  ">Saisissez un net mensuel après impôt sur le revenu. La carte montre ce que le même net coûte dans chaque pays.</p>"
+ ],
+ [
+  ">Net in the bank account, per month (EUR)</label>",
+  ">Net après impôt, par mois (EUR)</label>"
+ ],
+ [
+  "aria-label=\"Net per month\"",
+  "aria-label=\"Net par mois\""
+ ],
+ [
+  "<label for=\"cur\">Currency</label>",
+  "<label for=\"cur\">Devise</label>"
+ ],
+ [
+  "aria-label=\"Display currency\"",
+  "aria-label=\"Devise d'affichage\""
+ ],
+ [
+  "<label>Colour the map by</label>",
+  "<label>Colorer la carte selon</label>"
+ ],
+ [
+  "aria-label=\"Measure\"",
+  "aria-label=\"Mesure\""
+ ],
+ [
+  ">Total cost for the company</button>",
+  ">Coût total pour l'entreprise</button>"
+ ],
+ [
+  ">Gross salary</button>",
+  ">Salaire brut</button>"
+ ],
+ [
+  "<label>Cost of living</label>",
+  "<label>Coût de la vie</label>"
+ ],
+ [
+  "aria-label=\"Cost of living\"",
+  "aria-label=\"Coût de la vie\""
+ ],
+ [
+  ">Not included</button>",
+  ">Non inclus</button>"
+ ],
+ [
+  ">Included</button>",
+  ">Inclus</button>"
+ ],
+ [
+  ">Same person everywhere: single, 30 years old, no children, ordinary employee of a 20-person private company in the capital city (Zurich for Switzerland). Monthly figures are annual figures divided by 12.</p>",
+  ">Même profil partout : célibataire, 30 ans, sans enfant, salarié sans statut particulier (non-cadre en France) d'une entreprise privée de 20 personnes dans la capitale (Zurich pour la Suisse). Les montants mensuels sont les montants annuels divisés par 12.</p>"
+ ],
+ [
+  "aria-label=\"Map of Europe coloured by the selected measure\"",
+  "aria-label=\"Carte de l'Europe colorée selon la mesure choisie\""
+ ],
+ [
+  "</i> not covered yet</span>",
+  "</i> pas encore couvert</span>"
+ ],
+ [
+  "<h2>Country by country</h2>",
+  "<h2>Pays par pays</h2>"
+ ],
+ [
+  ">Each bar is the total cost for the company, split into its four parts. Click a row for the assumptions and the sources.</p>",
+  ">Chaque barre représente le coût total pour l'entreprise, réparti en quatre parts. Cliquez sur une ligne pour voir les hypothèses et les sources.</p>"
+ ],
+ [
+  "</i>Net in the bank account</span>",
+  "</i>Net après impôt</span>"
+ ],
+ [
+  "</i>Income tax</span>",
+  "</i>Impôt sur le revenu</span>"
+ ],
+ [
+  "</i>Employee contributions</span>",
+  "</i>Cotisations salariales</span>"
+ ],
+ [
+  "</i>Employer contributions</span>",
+  "</i>Cotisations patronales</span>"
+ ],
+ [
+  "<th>Country</th><th class=\"colnet\">Net<span class=\"hide-s\"> / month</span></th><th>Gross<span class=\"hide-s\"> / month</span></th><th>Total cost<span class=\"hide-s\"> / month</span></th><th class=\"hide-s\">Cost ÷ net</th><th class=\"hide-s\" style=\"text-align:left\">Split of the total cost</th><th class=\"hide-s\">Checks</th>",
+  "<th>Pays</th><th class=\"colnet\">Net<span class=\"hide-s\"> / mois</span></th><th>Brut<span class=\"hide-s\"> / mois</span></th><th>Coût total<span class=\"hide-s\"> / mois</span></th><th class=\"hide-s\">Coût ÷ net</th><th class=\"hide-s\" style=\"text-align:left\">Répartition du coût total</th><th class=\"hide-s\">Confiance</th>"
+ ],
+ [
+  "<p>Everything is computed in this page, on your device. Nothing is sent and nothing is stored.</p>",
+  "<p>Tout est calculé dans cette page, sur votre appareil. Rien n'est envoyé et rien n'est enregistré.</p>"
+ ],
+ [
+  "<p>The euro is the reference. Every conversion, for a country or for the display currency, uses the ECB euro reference rate of one fixed date, shown in each country's details.</p>",
+  "<p>L'euro est la référence. Chaque conversion, pour un pays ou pour la devise d'affichage, utilise le taux de référence de l'euro de la BCE à une date fixe, indiquée dans le détail de chaque pays.</p>"
+ ],
+ [
+  "<p>Living costs are left out unless you set \"Cost of living\" to \"Included\". Each country then gets the net that buys what the typed amount buys at average EU prices. The price levels are those of Eurostat for household consumption, rents included, year 2025, EU average = 100. They are national averages, not city prices. Eurostat states them at the average exchange rates of 2025. For the pound, the franc and the two kronur, the page moves them to the exchange rate it uses. Price changes since 2025 are not included.</p>",
+  "<p>Le coût de la vie n'est pas pris en compte, sauf si vous réglez « Coût de la vie » sur « Inclus ». Chaque pays reçoit alors le net qui achète ce que le montant saisi achète aux prix moyens de l'UE. Les niveaux des prix sont ceux d'Eurostat pour la consommation des ménages, loyers compris, année 2025, moyenne de l'UE = 100. Ce sont des moyennes nationales, pas des prix de ville. Eurostat exprime ces niveaux aux taux de change moyens de 2025. Pour la livre, le franc et les deux couronnes, la page ramène ces niveaux au taux de change qu'elle utilise. Les variations de prix depuis 2025 ne sont pas prises en compte.</p>"
+ ],
+ [
+  "<p>A country is marked when the typed net needs a gross under its full-time wage floor of 2026. The floor and its source are in the country's details.</p>",
+  "<p>Un pays est signalé quand le net saisi demande un brut inférieur à son salaire plancher à temps plein de 2026. Le plancher et sa source figurent dans le détail du pays.</p>"
+ ],
+ [
+  "<p>Each country's rules, assumptions and sources are listed in its details. \"Checks\" is my own confidence after comparing with outside references. The rules and the per-country notes are in the <a href=\"https://github.com/viccharp/net-salary-europe\">source repository</a>.</p>",
+  "<p>Les règles, les hypothèses et les sources de chaque pays figurent dans son détail. « Confiance » indique ma propre confiance après comparaison avec des références extérieures. Les règles et les notes par pays, en anglais, sont dans le <a href=\"https://github.com/viccharp/net-salary-europe\">dépôt source</a>.</p>"
+ ],
+ [
+  "<p>Map shapes: Natural Earth (public domain).</p>",
+  "<p>Fonds de carte : Natural Earth (domaine public).</p>"
+ ]
+]
