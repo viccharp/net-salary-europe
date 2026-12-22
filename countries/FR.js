@@ -1,4 +1,4 @@
-// France — salary module (throwaway spike, 2026-12-21).
+// France — salary module (2026-12-21).
 // Profile: single, 1 tax share, non-cadre employee, CDI, Paris, private company with 20 employees.
 // Rates checked against the Urssaf open rules (npm modele-social 12.0.0, published 2026-12-18,
 // betagouv/mon-entreprise), which are the rules behind the official Urssaf simulators.

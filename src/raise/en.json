@@ -60,7 +60,7 @@
    "GB": "Net after the minimum workplace pension contribution.",
    "IT": "The employer's cost includes the TFR, about 6.9 % of gross, paid to you when the job ends or to a pension fund. Yearly amounts divided by 12.",
    "NL": "The gross includes the 8 % holiday allowance, usually absent from a quoted monthly gross. Contributions to a pension fund, which are common, are not counted. Basic health insurance is still to be paid out of the net.",
-   "NO": "The gross includes holiday pay, usually absent from a quoted monthly gross.",
+   "NO": "The monthly gross is the yearly salary (årslønn) divided by 12. Add nothing for holiday pay: it replaces the salary during the holidays.",
    "IS": "Union dues (about 0.7 to 1 % of pay) and the union funds paid by the employer are not included."
   },
   "where": "Where the money goes",

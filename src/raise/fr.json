@@ -60,7 +60,7 @@
    "GB": "Net après la cotisation minimale de retraite d'entreprise.",
    "IT": "Le coût employeur comprend le TFR, environ 6,9 % du brut, versé au salarié à la fin du contrat ou à un fonds de pension. Montants annuels divisés par 12.",
    "NL": "Le brut comprend la prime de vacances de 8 %, en général absente du brut mensuel annoncé. La cotisation à un fonds de pension, fréquente, n'est pas comptée. L'assurance maladie de base reste à payer sur le net.",
-   "NO": "Le brut comprend l'indemnité de vacances, en général absente du brut mensuel annoncé.",
+   "NO": "Le brut par mois est le salaire annuel (årslønn) divisé par 12. N'ajoutez rien pour l'indemnité de vacances : cette indemnité remplace le salaire pendant les congés.",
    "IS": "La cotisation syndicale (environ 0,7 à 1 % du salaire) et les fonds syndicaux payés par l'employeur ne sont pas compris."
   },
   "where": "Où va l'argent",

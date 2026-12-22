@@ -62,7 +62,7 @@ No official reference exists for the employer cost. The employer side is built f
 - The pension is employer-paid and stays outside the employee's net and gross. Other countries deduct pension from the employee.
 - AGA depends on the zone. Oslo is zone I (14.1 %). Northern zones pay down to 0 %.
 - The 2 % OTP minimum understates real employer cost. A firm with a 5 % plan adds about 3.4 % of salary (with AGA).
-- Holiday pay: a Norwegian monthly salary quoted in an offer is usually 1/12 of the annual pay without feriepenger. The module's monthly figure is annual/12, feriepenger included. Comparing a quoted monthly salary with the module's figure overstates the gap by about 10 %.
+- Holiday pay: feriepenger replaces the salary during the holidays, it is not added to the yearly salary (årslønn) of an offer. The reader types the årslønn as it is. A full year ends about 1 % above it. The first year without earned feriepenger ends 8 to 10 % below it when all holidays are taken. Source: Arbeidstilsynet, holiday pay page. An earlier version of this note said about 10 %: wrong.
 - The extra 5 % AGA on high pay (2023-2024) no longer applies. Older sources still show it.
 
 ## Sources (accessed 2026-12-21)

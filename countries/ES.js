@@ -1,4 +1,4 @@
-// Spain — salary module (throwaway spike, 2026-12-21).
+// Spain — salary module (2026-12-21).
 // Profile: single, 30, no children, Madrid (Comunidad de Madrid), permanent contract (indefinido),
 // office work, private company with 20 employees. Work annually (14 payments are a display habit only).
 (function (root) {

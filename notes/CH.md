@@ -29,7 +29,7 @@ Steps for the tax (same logic in the official ESTV calculator):
 
 ## What it leaves out
 
-- Mandatory basic health insurance. It is paid privately: about CHF 5 500-6 000 per year for an adult in Zurich city with the CHF 300 deductible. Example 2026 premiums, region 1: CSS CHF 493.40/month, Atupri CHF 491.80/month (bonus.ch, deductible 300, no accident cover).
+- Mandatory basic health insurance. It is paid privately: CHF 486 to 677 a month in 2026 for an adult in Zurich city (region 1, deductible 300, no accident cover), median 543 over 122 offers of all models. Source: Federal Office of Public Health, premium overview 2026, https://www.priminfo.admin.ch/downloads/praemien_2026.pdf (tables "2026 ZH", adults, region 1). An earlier version of this note gave CHF 490 from a comparison site: too low for the standard model (CSS 586.90, Atupri 591.10).
 - BVG risk and admin premiums (often 1-2 % of coordinated salary). The ESTV calculator leaves them out too.
 - BVG security fund levy: 0.11 % of coordinated salary, plus 0.002 % on another base. It is mandatory for pension funds, at most CHF 71 per year here. How it is shared between employer and employee was not found.
 - Pension above the legal minimum. Many real plans insure salary above 90 720 too.

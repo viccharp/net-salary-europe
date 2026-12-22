@@ -117,7 +117,7 @@
       "Only flat professional expenses and the flat insurance deduction; no commuting or meal deduction"
     ],
     caveats: [
-      "Mandatory basic health insurance is paid privately: about CHF 5 500-6 000 per year for an adult in Zurich city (CHF 300 deductible); not deducted here",
+      "Mandatory basic health insurance is paid privately: about CHF 5 800-8 100 per year for an adult in Zurich city, depending on the insurer and the model (CHF 300 deductible); not deducted here",
       "Real pension plans often go beyond the legal minimum and add risk premiums (often 1-2 % of coordinated salary)",
       "Commuting (public transport pass) and meal deductions would lower the tax slightly",
       "Wealth tax, church tax and voluntary pillar 3a are not modelled",
