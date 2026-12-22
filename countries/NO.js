@@ -53,7 +53,7 @@
     fxNote: "ECB euro reference rate of 18 December 2026: 1 EUR = 10.7000 NOK.",
     taxYear: 2026,
     city: "Oslo",
-    confidence: "high",
+    confidence: "medium",
     assumptions: [
       "Tax class 1, only the standard minimum deduction (minstefradrag) and personal allowance",
       "Holiday pay (feriepenger) is inside the annual gross; the module works on annual amounts",

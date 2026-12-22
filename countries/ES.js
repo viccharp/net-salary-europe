@@ -65,7 +65,7 @@
     fxNote: "",
     taxYear: 2026,
     city: "Madrid",
-    confidence: "high",
+    confidence: "medium",
     assumptions: [
       "Permanent contract (indefinido), office job, Comunidad de Madrid resident",
       "IRPF: state scale + Madrid scale, personal minimums, 2 000 EUR other expenses, art. 20 reduction",

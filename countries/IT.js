@@ -115,7 +115,7 @@
     fxNote: "",
     taxYear: 2026,
     city: "Rome (Lazio)",
-    confidence: "medium",
+    confidence: "low",
     assumptions: [
       "Commerce/services employer, 20 employees, impiegato, permanent contract, 14 monthly payments inside the annual gross",
       "Employee INPS 9.19 % + CIGS 0.30 % + FIS 0.27 % (+1 % above 56 224); pension part capped at 122 295 (insured after 1995)",

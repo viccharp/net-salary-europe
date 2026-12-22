@@ -52,7 +52,7 @@
     fxNote: "",
     taxYear: 2026,
     city: "Amsterdam",
-    confidence: "high",
+    confidence: "medium",
     assumptions: [
       "Annual gross includes the 8 % holiday allowance",
       "Final box 1 tax with general and labour tax credits (no other income)",

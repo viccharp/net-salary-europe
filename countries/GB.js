@@ -57,7 +57,7 @@
     fxNote: "ECB euro foreign exchange reference rate, 18 December 2026: 1 EUR = 0.83648 GBP",
     taxYear: 2026,
     city: "London (England rates)",
-    confidence: "high",
+    confidence: "medium",
     assumptions: [
       "Tax year 2026/27 (6 April 2026 to 5 April 2027), England rates, tax code 1257L, NI category A",
       "Employee NI 8 % between 12 570 and 50 270, 2 % above; employer NI 15 % above 5 000",

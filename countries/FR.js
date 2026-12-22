@@ -89,7 +89,7 @@
     fxNote: "",
     taxYear: 2026,
     city: "Paris",
-    confidence: "high",
+    confidence: "medium",
     assumptions: [
       "Non-cadre employee, CDI, company of 20 employees in Paris",
       "Income tax: one share, 10 % deduction, décote; 2026 barème of the 2026 finance law",

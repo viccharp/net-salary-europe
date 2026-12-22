@@ -49,7 +49,7 @@
     fxNote: "ECB euro reference rate of 18 December 2026: 1 EUR = 136.40 ISK.",
     taxYear: 2026,
     city: "Reykjavík",
-    confidence: "high",
+    confidence: "medium",
     assumptions: [
       "Final tax at assessment: Reykjavík municipal rate 14.97 % instead of the 14.94 % average used in withholding",
       "Pension at the statutory minimum 15.5 %: employee 4 % (deductible), employer 11.5 %",

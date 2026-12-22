@@ -81,7 +81,7 @@
     fxNote: "",
     taxYear: 2026,
     city: "Berlin",
-    confidence: "high",
+    confidence: "medium",
     assumptions: [
       "Tax class I, no church tax, childless (care surcharge 0.6 %)",
       "Statutory health insurance at the 2026 average additional rate 2.9 %",
