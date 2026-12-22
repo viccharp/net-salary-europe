@@ -1,0 +1,70 @@
+{
+ "page": {
+  "lang": "fr",
+  "title": "Une augmentation : ce qu'elle vous rapporte, ce qu'elle coûte",
+  "description": "Saisissez votre net et l'augmentation voulue. La page affiche le brut correspondant et ce que paie votre employeur, dans neuf pays d'Europe.",
+  "langLabel": "Langue",
+  "langNav": "<a id=\"other\" href=\"../../raise/\" data-href=\"../../raise/\" hreflang=\"en\" title=\"English\">EN</a><span aria-current=\"true\" title=\"Français\">FR</span>",
+  "proto": "Prototype · chiffres indicatifs, à ne pas utiliser pour décider",
+  "h1": "Votre augmentation",
+  "sub": "Ce que vous touchez, le brut correspondant, et ce que l'augmentation coûte à votre employeur.",
+  "country": "Pays",
+  "netNow": "Votre net par mois",
+  "amount": "Augmentation par mois",
+  "currency": "Devise",
+  "inNet": "en net",
+  "inGross": "en brut",
+  "perMonth": "Par mois",
+  "perYear": "Par an",
+  "elsewhere": "La même augmentation dans d'autres pays",
+  "colCountry": "Pays",
+  "colNet": "Net",
+  "colGross": "Brut",
+  "colCost": "Coût employeur",
+  "foot1": "Pour une personne célibataire de 30 ans, sans enfant, dans une entreprise privée de 20 personnes située dans la capitale (Zurich pour la Suisse). Règles de 2026 (2026/27 au Royaume-Uni). Le net est ce qui reste après l'impôt sur le revenu, en moyenne sur l'année.",
+  "foot2": "Tout est calculé dans cette page, sur votre appareil. Rien n'est envoyé et rien n'est enregistré. Les devises sont converties aux taux de référence de la BCE du 18 décembre 2026.",
+  "foot3": "Les règles, les hypothèses et les sources de chaque pays sont sur <a href=\"../\">la carte des salaires nets</a>."
+ },
+ "script": {
+  "lang": "fr",
+  "locale": "fr-FR",
+  "start": {
+   "country": "FR",
+   "net": 2500,
+   "raise": 200
+  },
+  "sayNet": "Pour toucher {net} net par mois, il faudrait environ {gross} brut. Votre employeur paierait environ {cost}.",
+  "sayGross": "Avec {gross} brut par mois, vous toucheriez environ {net} net. Votre employeur paierait environ {cost}.",
+  "sayGrossLess": "Avec {gross} brut par mois, vous perdriez environ {net} net. Votre employeur paierait environ {cost}.",
+  "outOfRange": "Saisissez un net entre {a} et {b}, et une augmentation entre {c} et {d}.",
+  "parts": {
+   "net": "Pour vous, en net",
+   "tax": "Impôt sur le revenu",
+   "ee": "Vos cotisations",
+   "er": "Cotisations patronales",
+   "cost": "Coût pour l'employeur"
+  },
+  "before": "Brut avant : {a} par mois ({ay} par an). Brut après : {b} par mois ({by} par an).",
+  "stepNet": "Vers {g} brut par mois, un seuil fait baisser votre net de {x} par mois d'un coup.",
+  "stepCost": "Vers {g} brut par mois, un seuil fait monter le coût de l'employeur de {x} par mois d'un coup.",
+  "underFloor": "Votre salaire actuel est sous le salaire plancher à temps plein ({x} brut par mois).",
+  "aboveTests": "Ce salaire dépasse ceux qui ont été vérifiés pour ce pays ({x} brut par an). Résultat à lire avec prudence.",
+  "costUnchecked": "Le coût employeur de ce pays n'a pas encore été comparé à une source extérieure.",
+  "cmpNet": "Pour une personne qui touche {net} net par mois et veut {x} net.",
+  "cmpGross": "Pour une personne qui touche {net} net par mois et reçoit {x} brut.",
+  "notes": {
+   "CH": "L'impôt est déjà déduit ici. La fiche de paie des Suisses et des permis C ne le retient pas, donc leur net y est plus élevé. L'assurance maladie de base reste à payer sur ce net.",
+   "DE": "Classe d'imposition I, sans impôt ecclésiastique.",
+   "ES": "Montants annuels divisés par 12, même quand le salaire est versé en 14 fois. À Madrid, la retenue mensuelle dépasse en général l'impôt final ; la différence est remboursée l'année suivante.",
+   "FR": "Titres-restaurant, primes et remboursement de transport non compris.",
+   "GB": "Net après la cotisation minimale de retraite d'entreprise.",
+   "IT": "Le coût employeur comprend le TFR, environ 6,9 % du brut, versé au salarié à la fin du contrat ou à un fonds de pension. Montants annuels divisés par 12.",
+   "NL": "Le brut comprend la prime de vacances de 8 %, en général absente du brut mensuel annoncé. La cotisation à un fonds de pension, fréquente, n'est pas comptée. L'assurance maladie de base reste à payer sur le net.",
+   "NO": "Le brut comprend l'indemnité de vacances, en général absente du brut mensuel annoncé.",
+   "IS": "La cotisation syndicale (environ 0,7 à 1 % du salaire) et les fonds syndicaux payés par l'employeur ne sont pas compris."
+  },
+  "where": "Où va l'argent",
+  "amountsIn": "Montants en {cur}.",
+  "unchecked": "Coût employeur pas encore comparé à une source extérieure pour : {list}."
+ }
+}

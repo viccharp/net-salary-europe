@@ -88,9 +88,10 @@
   #detail a { color: #1b64be; }
   footer { color: var(--ink2); font-size: 12px; margin-top: 8px; }
   footer p { margin: 0 0 4px; }
+  .more { margin: -8px 0 16px; } .more a { color: #1b64be; }
   html.embed body { background: transparent; }
   html.embed main { padding: 0; max-width: none; }
-  html.embed h1, html.embed .sub, html.embed .proto, html.embed .lang, html.embed footer { display: none; }
+  html.embed h1, html.embed .sub, html.embed .more, html.embed .proto, html.embed .lang, html.embed footer { display: none; }
   select#cur { font: inherit; font-size: 15px; padding: 9px 10px; border: 1px solid #c9c9c9; border-radius: 8px; background: #fff; color: inherit; }
   .refs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; font-size: 13px; }
   .refs .ref { border: 0; border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 13px; cursor: pointer; }
@@ -116,6 +117,7 @@
   <span class="proto">Prototype · figures are not for decisions</span>
   <h1>What does a net salary cost in Europe?</h1>
   <p class="sub">Type the net pay that reaches the bank account each month. The map shows what the same net costs in each country.</p>
+  <p class="more"><a href="raise/">Your raise: what you get, and what it costs your employer</a></p>
 
   <div class="controls">
     <div>
@@ -415,9 +417,9 @@ for (const btn of document.querySelectorAll("#mseg button")) btn.addEventListene
   metric = btn.dataset.m; for (const o of document.querySelectorAll("#mseg button")) o.setAttribute("aria-pressed", o === btn ? "true" : "false"); render(); });
 for (const btn of document.querySelectorAll("#colseg button")) btn.addEventListener("click", () => setCol(btn.dataset.col === "1"));
 // The link to the other language keeps the typed net and the cost-of-living switch.
-$("lang").addEventListener("click", ev => { const a = ev.currentTarget; a.href = a.getAttribute("href").split("?")[0] + "?net=" + Math.round((+$("net").value || 0) * FX[cur]) + (col ? "&col=1" : ""); });
-// Optional start values in the address: ?net=3000 (euros) and ?col=1 (cost of living included).
-const Q = new URLSearchParams(location.search), q = +Q.get("net");
+$("lang").addEventListener("click", ev => { const a = ev.currentTarget; a.href = a.getAttribute("href").split("#")[0] + "#net=" + Math.round((+$("net").value || 0) * FX[cur]) + (col ? "&col=1" : ""); });
+// Optional start values in the address, after "?" or "#": net=3000 (euros) and col=1 (cost of living included). What follows "#" is not sent with the request.
+const Q = new URLSearchParams(location.search.slice(1) + "&" + location.hash.slice(1)), q = +Q.get("net");
 if (q >= 800 && q <= 12000) { $("net").value = q; $("netr").value = q; }
 setCol(Q.get("col") === "1");
 // When the page is shown inside another page (?embed), tell the host its height so the frame can fit.

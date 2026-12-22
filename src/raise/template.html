@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+<meta name="twitter:card" content="summary">
+<style>
+  :root { color-scheme: light; --plane: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink2: #666666; --grid: #e7e7e7; --axis: #c2c2c2;
+    --border: rgba(11,11,11,0.10); --net: #257de0; --tax: #f47230; --ee: #00b894; --er: #f2a600; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--plane); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  main { max-width: 760px; margin: 0 auto; padding: 20px 16px 48px; }
+  h1 { font-size: 24px; margin: 0 0 4px; font-weight: 650; }
+  h2 { font-size: 15px; margin: 0 0 2px; font-weight: 650; }
+  a { color: #1b64be; }
+  .sub, .note, footer { color: var(--ink2); }
+  .sub { margin: 0 0 16px; } .note { font-size: 13px; margin: 0 0 10px; }
+  .lang { float: right; margin-left: 10px; font-size: 12px; display: inline-flex; border: 1px solid var(--axis); border-radius: 7px; overflow: hidden; background: var(--surface); }
+  .lang > * { padding: 3px 9px; color: var(--ink2); text-decoration: none; }
+  .lang > [aria-current] { background: var(--ink); color: #fff; }
+  .proto { display: inline-block; font-size: 12px; color: var(--ink2); border: 1px solid var(--border); border-radius: 999px; padding: 2px 10px; margin-bottom: 10px; background: var(--surface); }
+  form { display: grid; grid-template-columns: 1.3fr 1fr 1fr 0.8fr; gap: 12px 14px; align-items: end; margin: 0 0 16px; }
+  form label { font-size: 12px; color: var(--ink2); }
+  select, input[type=number] { display: block; width: 100%; height: 44px; margin-top: 4px; padding: 6px 10px; font: inherit; font-size: 17px; color: var(--ink);
+    background: var(--surface); border: 1px solid var(--axis); border-radius: 8px; }
+  fieldset { grid-column: 1 / -1; border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 4px 22px; }
+  fieldset label { font-size: 15px; color: var(--ink); min-height: 32px; display: flex; align-items: center; gap: 8px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+  .say { font-size: 20px; line-height: 1.35; margin: 0 0 14px; } .say b { font-weight: 650; white-space: nowrap; }
+  .bar { display: flex; gap: 2px; height: 32px; margin-bottom: 8px; } .bar span { border-radius: 3px; min-width: 0; }
+  table { width: 100%; border-collapse: collapse; }
+  th { font-size: 12px; font-weight: 500; color: var(--ink2); text-align: right; padding: 6px; border-bottom: 1px solid var(--axis); white-space: nowrap; }
+  td { text-align: right; padding: 8px 6px; border-bottom: 1px solid var(--grid); font-variant-numeric: tabular-nums; }
+  td:not(:first-child) { white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; padding-left: 0; }
+  tr.strong td { font-weight: 650; } #parts tr:last-child td { border-bottom: 0; }
+  .key { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 8px; }
+  #notes { margin: 10px 0 0; padding-left: 18px; font-size: 13px; color: var(--ink2); } #notes li { margin-bottom: 3px; } #notes .w { color: #9a3d00; }
+  footer { font-size: 12px; } footer p { margin: 0 0 4px; }
+  @media (max-width: 640px) { h1 { font-size: 20px; } form { grid-template-columns: 1fr 1fr; }
+    th { white-space: normal; vertical-align: bottom; } th, td { padding-left: 4px; padding-right: 0; } }
+</style>
+</head>
+<body>
+<main>
+  <nav class="lang" aria-label="{{langLabel}}">{{langNav}}</nav>
+  <span class="proto">{{proto}}</span>
+  <h1>{{h1}}</h1>
+  <p class="sub">{{sub}}</p>
+  <form id="form">
+    <label>{{country}}<select id="country"></select></label>
+    <label>{{netNow}}<input id="net" type="number" inputmode="numeric" min="0" step="any"></label>
+    <label>{{amount}}<input id="amount" type="number" inputmode="numeric" min="0" step="any"></label>
+    <label>{{currency}}<select id="cur"></select></label>
+    <fieldset aria-label="{{amount}}">
+      <label><input type="radio" name="mode" value="net" checked> <span>{{inNet}}</span></label>
+      <label><input type="radio" name="mode" value="gross"> <span>{{inGross}}</span></label>
+    </fieldset>
+  </form>
+  <section class="card">
+    <p class="say" id="say" aria-live="polite"></p>
+    <div id="result">
+      <div class="bar" id="bar" aria-hidden="true"></div>
+      <table><thead><tr><th id="where"></th><th>{{perMonth}}</th><th>{{perYear}}</th></tr></thead><tbody id="parts"></tbody></table>
+      <ul id="notes"></ul>
+    </div>
+  </section>
+  <section class="card" id="others">
+    <h2>{{elsewhere}}</h2>
+    <p class="note" id="cmptext"></p>
+    <table><thead><tr><th>{{colCountry}}</th><th>{{colNet}}</th><th>{{colGross}}</th><th>{{colCost}}</th></tr></thead><tbody id="cmp"></tbody></table>
+    <p class="note" id="unchecked" style="margin:10px 0 0"></p>
+  </section>
+  <footer>
+    <p>{{foot1}}</p>
+    <p>{{foot2}}</p>
+    <p>{{foot3}}</p>
+  </footer>
+</main>
+<script>
+/*__COUNTRIES__*/
+</script>
+<script>
+const T = /*__TEXT__*/null, FLOOR = /*__FLOOR__*/null, C = window.SALARY_COUNTRIES;
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const put = (s, o) => s.replace(/\{(\w+)\}/g, (m, k) => (k in o ? o[k] : m));
+const fill = (node, s, o) => { node.replaceChildren(); for (const p of s.split(/(\{\w+\})/)) { const m = /^\{(\w+)\}$/.exec(p); if (p) node.append(m ? el("b", null, o[m[1]]) : p); } };
+const FX = { EUR: 1 };  // euros per unit, from the country files (ECB reference rates)
+for (const c of Object.values(C)) if (!(c.currency in FX)) FX[c.currency] = c.eurPerUnit;
+const CODES = Object.keys(C).sort((a, b) => T.names[a].localeCompare(T.names[b], T.lang));
+const money = sign => v => new Intl.NumberFormat(T.locale, { style: "currency", currency: cur, maximumFractionDigits: 0, signDisplay: sign }).format(Math.round(v / FX[cur]) || 0);
+const amt = money("auto"), plus = money("exceptZero");
+// In the tables, a currency without a symbol is named once, above the figures: the columns stay narrow on a phone.
+const symbol = () => cur === "EUR" || cur === "GBP";
+const cell = v => symbol() ? plus(v) : new Intl.NumberFormat(T.locale, { maximumFractionDigits: 0, signDisplay: "exceptZero" }).format(Math.round(v / FX[cur]) || 0);
+const PARTS = [["net", "--net"], ["tax", "--tax"], ["ee", "--ee"], ["er", "--er"]];
+
+// Every amount below is in euros per month. g is a yearly gross in local currency.
+function at(c, g) {
+  const r = c.compute(g), k = c.eurPerUnit / 12;
+  return { g, gross: g * k, net: r.netAnnual * k, tax: r.incomeTax * k, ee: r.employeeContributions * k, er: r.employerContributions * k, cost: r.employerCostAnnual * k };
+}
+function between(c, lo, hi, net) { for (let i = 0; i < 70; i++) { const m = (lo + hi) / 2; if (at(c, m).net < net) lo = m; else hi = m; } return hi; }
+const grossFor = (c, net) => between(c, 0, 5e6 / c.eurPerUnit, net);
+// Net pay can fall at a threshold. So the search goes up from the present gross and stops at the first gross that gives the target.
+function nextGross(c, g, net, amount) {
+  const step = Math.max(1, amount / 25) * 12 / c.eurPerUnit;
+  for (let i = 0, x = g; i < 5000; i++, x += step) if (at(c, x + step).net >= net) return between(c, x, x + step, net);
+  return null;
+}
+function raise(code, net, amount, mode) {
+  const c = C[code], a = at(c, grossFor(c, net));
+  const g = mode === "net" ? nextGross(c, a.g, net + amount, amount) : a.g + amount * 12 / c.eurPerUnit;
+  if (g == null) return null;
+  const b = at(c, g), d = {};
+  for (const k of ["gross", "net", "tax", "ee", "er", "cost"]) d[k] = b[k] - a[k];
+  return { a, b, d };
+}
+// Sudden changes between two gross salaries: net that falls, or employer cost that jumps, by 3 euros a month or more in one small step.
+function steps(c, g0, g1) {
+  const out = [], u = 5 / c.eurPerUnit;
+  for (let g = g0, p = at(c, g0); g < g1;) {
+    const n = Math.min(g1, g + u), q = at(c, n), cost = q.cost - p.cost - 2 * (q.gross - p.gross);
+    if (p.net - q.net >= 3) out.push([T.stepNet, q.gross, p.net - q.net]);
+    if (cost >= 3) out.push([T.stepCost, q.gross, cost]);
+    g = n; p = q;
+  }
+  return out;
+}
+
+// Values after "#" stay in the browser: they are not sent with the request.
+const Q = new URLSearchParams(location.search.slice(1) + "&" + location.hash.slice(1)), start = T.start;
+let code = C[Q.get("country")] ? Q.get("country") : start.country, cur = Q.get("cur") in FX ? Q.get("cur") : C[code].currency;
+const num = (k, d) => { const v = parseFloat(Q.get(k)); return v > 0 ? v : d; };
+let net = num("net", start.net) * FX[cur], amount = num("raise", start.raise) * FX[cur];  // euros, so that a change of currency keeps the pay
+if (Q.get("mode") === "gross") document.querySelector("[name=mode][value=gross]").checked = true;
+// The start values are round numbers in the currency on screen, until the person types their own.
+let own = Q.has("net") || Q.has("raise");
+const round = (v, digits) => { const u = v / FX[cur], p = Math.pow(10, Math.floor(Math.log10(u)) + 1 - digits); return Math.round(u / p) * p * FX[cur]; };
+const startValues = () => { if (!own) { net = round(2500, 2); amount = round(200, 1); } };
+if (C[code].currency !== C[start.country].currency) startValues();
+
+const typed = () => { $("net").value = Math.round(net / FX[cur]); $("amount").value = Math.round(amount / FX[cur]); };
+function draw() {
+  const mode = document.querySelector("[name=mode]:checked").value, c = C[code];
+  const q = new URLSearchParams({ country: code, net: Math.round(net / FX[cur]), raise: Math.round(amount / FX[cur]), cur, mode });
+  $("other").href = $("other").dataset.href + "#" + q;
+  const ok = net >= 799 && net <= 12001 && amount >= 9.5 && amount <= 3001, r = ok ? raise(code, net, amount, mode) : null;
+  $("result").hidden = $("others").hidden = !r;
+  if (!r) { $("say").textContent = put(T.outOfRange, { a: amt(800), b: amt(12000), c: amt(10), d: amt(3000) }); return; }
+  const d = r.d;
+  fill($("say"), mode === "net" ? T.sayNet : d.net < 0 ? T.sayGrossLess : T.sayGross, { net: d.net < 0 ? amt(-d.net) : plus(d.net), gross: plus(d.gross), cost: plus(d.cost) });
+  $("bar").hidden = PARTS.some(p => d[p[0]] < -0.5);  // a part that falls cannot be drawn as a share
+  $("bar").style.display = $("bar").hidden ? "none" : "";
+  $("bar").replaceChildren(...PARTS.filter(p => d[p[0]] > 0.5).map(p => { const s = el("span"); s.style.cssText = "flex:" + d[p[0]] + " 0 0;background:var(" + p[1] + ")"; return s; }));
+  const row = (cells, cls) => { const t = el("tr", cls); t.append(...cells.map(x => x instanceof Node ? x : el("td", null, x))); return t; };
+  $("parts").replaceChildren(...PARTS.map(p => { const f = el("td"), k = el("span", "key"); k.style.background = "var(" + p[1] + ")"; f.append(k, T.parts[p[0]]);
+    return row([f, cell(d[p[0]]), cell(d[p[0]] * 12)]); }), row([T.parts.cost, cell(d.cost), cell(d.cost * 12)], "strong"));
+  $("where").textContent = T.where + (symbol() ? "" : " (" + cur + ")");
+  const notes = [[put(T.before, { a: amt(r.a.gross), ay: amt(r.a.gross * 12), b: amt(r.b.gross), by: amt(r.b.gross * 12) })]];
+  for (const s of steps(c, r.a.g, r.b.g)) notes.push([put(s[0], { g: amt(s[1]), x: amt(s[2]) }), "w"]);
+  const fl = FLOOR[code];
+  if (fl && r.a.g / 12 < fl - 0.5) notes.push([put(T.underFloor, { x: amt(fl * c.eurPerUnit) }), "w"]);
+  const costed = c.tests.filter(t => t.expectedEmployerCostAnnual != null), top = Math.max(...(costed.length ? costed : c.tests).map(t => t.grossAnnual));
+  if (r.b.g > top + 1) notes.push([put(T.aboveTests, { x: amt(top * c.eurPerUnit) }), "w"]);
+  if (T.notes[code]) notes.push([T.notes[code]]);
+  if (!costed.length) notes.push([T.costUnchecked]);
+  $("notes").replaceChildren(...notes.map(n => el("li", n[1], n[0])));
+  $("cmptext").textContent = put(mode === "net" ? T.cmpNet : T.cmpGross, { net: amt(net), x: plus(amount) }) + (symbol() ? "" : " " + put(T.amountsIn, { cur }));
+  $("cmp").replaceChildren(...CODES.map(k => [k, raise(k, net, amount, mode)]).filter(x => x[1]).sort((x, y) => y[1].d.cost - x[1].d.cost)
+    .map(([k, x]) => row([T.names[k], cell(x.d.net), cell(x.d.gross), cell(x.d.cost)], k === code ? "strong" : "")));
+}
+$("unchecked").textContent = put(T.unchecked, { list: CODES.filter(k => !C[k].tests.some(t => t.expectedEmployerCostAnnual != null)).map(k => T.names[k]).join(", ") });
+$("country").append(...CODES.map(k => new Option(T.names[k], k, false, k === code)));
+$("cur").append(...Object.keys(FX).map(k => new Option(k, k, false, k === cur)));
+$("country").addEventListener("change", () => { code = $("country").value; cur = $("cur").value = C[code].currency; startValues(); typed(); draw(); });
+$("cur").addEventListener("change", () => { cur = $("cur").value; startValues(); typed(); draw(); });
+$("net").addEventListener("input", () => { own = true; net = (parseFloat($("net").value) || 0) * FX[cur]; draw(); });
+$("amount").addEventListener("input", () => { own = true; amount = (parseFloat($("amount").value) || 0) * FX[cur]; draw(); });
+for (const m of document.querySelectorAll("[name=mode]")) m.addEventListener("change", draw);
+$("form").addEventListener("submit", e => e.preventDefault());
+typed(); draw();
+</script>
+</body>
+</html>

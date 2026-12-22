@@ -1,0 +1,70 @@
+{
+ "page": {
+  "lang": "en",
+  "title": "What does a raise give you, and what does it cost?",
+  "description": "Type your net pay and the raise you want. See the matching gross, and what your employer pays, in nine European countries.",
+  "langLabel": "Language",
+  "langNav": "<span aria-current=\"true\" title=\"English\">EN</span><a id=\"other\" href=\"../fr/augmentation/\" data-href=\"../fr/augmentation/\" hreflang=\"fr\" title=\"Français\">FR</a>",
+  "proto": "Prototype · figures are not for decisions",
+  "h1": "Your raise",
+  "sub": "What you get, the matching gross, and what the raise costs your employer.",
+  "country": "Country",
+  "netNow": "Your net per month",
+  "amount": "Raise per month",
+  "currency": "Currency",
+  "inNet": "net",
+  "inGross": "gross",
+  "perMonth": "Per month",
+  "perYear": "Per year",
+  "elsewhere": "The same raise in other countries",
+  "colCountry": "Country",
+  "colNet": "Net",
+  "colGross": "Gross",
+  "colCost": "Employer pays",
+  "foot1": "For a single person, 30 years old, no children, in a private company of 20 people in the capital city (Zurich for Switzerland). Rules of 2026 (2026/27 in the United Kingdom). Net is what is left after income tax, as an average over the year.",
+  "foot2": "Everything is computed in this page, on your device. Nothing is sent and nothing is stored. Currencies are converted at the ECB reference rates of 18 December 2026.",
+  "foot3": "The rules, the assumptions and the sources of each country are on <a href=\"../\">the map of net salaries</a>."
+ },
+ "script": {
+  "lang": "en",
+  "locale": "en-GB",
+  "start": {
+   "country": "GB",
+   "net": 2500,
+   "raise": 200
+  },
+  "sayNet": "To get {net} net a month, you would need about {gross} gross. Your employer would pay about {cost}.",
+  "sayGross": "With {gross} gross a month, you would get about {net} net. Your employer would pay about {cost}.",
+  "sayGrossLess": "With {gross} gross a month, you would lose about {net} net. Your employer would pay about {cost}.",
+  "outOfRange": "Type a net pay between {a} and {b}, and a raise between {c} and {d}.",
+  "parts": {
+   "net": "For you, net",
+   "tax": "Income tax",
+   "ee": "Your contributions",
+   "er": "Employer contributions",
+   "cost": "Cost for the employer"
+  },
+  "before": "Gross before: {a} a month ({ay} a year). Gross after: {b} a month ({by} a year).",
+  "stepNet": "At about {g} gross a month, a threshold lowers your net by {x} a month at once.",
+  "stepCost": "At about {g} gross a month, a threshold raises the employer's cost by {x} a month at once.",
+  "underFloor": "Your present pay is under the full-time wage floor ({x} gross a month).",
+  "aboveTests": "This is above the salaries checked for this country ({x} gross a year). Read the result with care.",
+  "costUnchecked": "The employer's cost for this country has not been compared with an outside source yet.",
+  "cmpNet": "For a person who gets {net} net a month and wants {x} net.",
+  "cmpGross": "For a person who gets {net} net a month and receives {x} gross.",
+  "notes": {
+   "CH": "Tax is already deducted here. The payslip of Swiss citizens and C permit holders does not withhold it, so its net is higher. Basic health insurance is still to be paid out of this net.",
+   "DE": "Tax class I, no church tax.",
+   "ES": "Yearly amounts divided by 12, even when the pay comes in 14 payments. In Madrid the monthly withholding is usually higher than the final tax; the difference is refunded the year after.",
+   "FR": "Meal vouchers, bonuses and transport refunds are not included.",
+   "GB": "Net after the minimum workplace pension contribution.",
+   "IT": "The employer's cost includes the TFR, about 6.9 % of gross, paid to you when the job ends or to a pension fund. Yearly amounts divided by 12.",
+   "NL": "The gross includes the 8 % holiday allowance, usually absent from a quoted monthly gross. Contributions to a pension fund, which are common, are not counted. Basic health insurance is still to be paid out of the net.",
+   "NO": "The gross includes holiday pay, usually absent from a quoted monthly gross.",
+   "IS": "Union dues (about 0.7 to 1 % of pay) and the union funds paid by the employer are not included."
+  },
+  "where": "Where the money goes",
+  "amountsIn": "Amounts in {cur}.",
+  "unchecked": "Employer cost not yet compared with an outside source for: {list}."
+ }
+}

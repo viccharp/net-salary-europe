@@ -35,6 +35,12 @@ The same net does not buy the same cover. Read the "Traps for a comparison" sect
 
 Start values can be set in the address: `?net=3500`, `?col=1` (cost of living included), `?embed` (no page frame, for an iframe).
 
+## The raise page
+
+`raise/` (French: `fr/augmentation/`) starts from a net pay and a raise, in net or in gross. It computes the full pay before and after with the same country files, and shows the difference: gross, net, tax, contributions, cost for the employer. When a threshold on the way lowers the net or raises the cost at once, the page says so.
+
+Start values can be set in the address: `#country=FR&net=2500&raise=200&mode=net&cur=EUR` (`mode`: `net` or `gross`). What follows `#` stays in the browser.
+
 ## How it works
 
 - `countries/XX.js`: one dependency-free file of rules per country. Each rate and threshold is a named constant with its source. Each file carries its own reference tests.
@@ -44,6 +50,7 @@ Start values can be set in the address: `?net=3500`, `?col=1` (cost of living in
 - `build/reference_data.json`: price levels and wage floors, with their sources.
 - `build/headline/make_headline.js`: the fixed-size page behind the shareable image `docs/net-salary-map.png`.
 - `src/lang/fr/`: the French texts. `page.json` holds the markup, `ui.js` the script, `countries.json` the texts of the country files. The French build stops when an English text has no translation.
+- `src/raise/` + `build_raise.js`: the raise page, one template and one file of texts per language.
 - `docs/index.html` and `docs/fr/index.html`: the built pages, English and French, served by GitHub Pages.
 
 Everything runs in the browser. Nothing is sent and nothing is stored.
@@ -55,6 +62,7 @@ node test.js          # all countries
 node test.js FR ES    # some countries
 node build.js --out docs/index.html
 node build.js --lang fr --out docs/fr/index.html   # French page
+node build_raise.js   # raise page, both languages
 ```
 
 Each country is tested against an outside reference: an official calculator or table where one exists, an independent calculator otherwise. The reference of each test is written next to it in the country file. Only France, the United Kingdom, Italy and Iceland have an outside reference for the company cost.
