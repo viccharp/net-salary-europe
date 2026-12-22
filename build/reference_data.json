@@ -32,10 +32,10 @@
         "url": "https://ec.europa.eu/eurostat/databrowser/view/earn_mw_cur/default/table"
       },
       "FR": {
-        "monthly": 1867,
+        "monthly": 1897.35,
         "kind": "law",
-        "basis": "legal minimum wage (Smic), second half of 2026, monthly figure of Eurostat (35 hours a week)",
-        "url": "https://ec.europa.eu/eurostat/databrowser/view/earn_mw_cur/default/table"
+        "basis": "legal minimum wage (Smic), 35 hours a week, amount of the official page checked on 1 December 2026; the page does not give its start date",
+        "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F2300"
       },
       "NL": {
         "monthly": 2338,

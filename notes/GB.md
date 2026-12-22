@@ -25,7 +25,8 @@ The HMRC thresholds for 2026/27 are unchanged from 2025/26. The auto-enrolment b
 
 - **Employment Allowance** is not applied. It is 10 500 GBP per year per employer (2026/27). A company of 20 employees can usually claim it. It reduces the employer NI bill of the whole payroll, not of one employee. Spread over 20 employees it would be up to 525 GBP each.
 - The employee can **opt out** of the pension. Net pay then rises by 4 % of qualifying earnings; the employer saves 3 %.
-- Extra pension tax relief for higher-rate taxpayers under relief at source. It must be claimed through self-assessment.
+- Extra pension tax relief for higher-rate taxpayers under relief at source. It must be claimed. Under a net pay arrangement the relief is automatic.
+- Employers' liability insurance. It is compulsory (at least 5 million GBP of cover) but bought from an insurer at a price that depends on the company. No official rate was found, so the employer cost is slightly too low.
 - No student loan. No apprenticeship levy: it applies only to pay bills over 3 million GBP.
 - Council tax. It is a local property-based tax paid privately, not a payroll item.
 - The PAYE free pay of code 1257L is 12 579 GBP, not 12 570. This gives 1.80 GBP more net in the year. The module uses the statutory 12 570.
@@ -40,6 +41,14 @@ Reference: listentotaxman.com, tax year 2026/27, England, NI letter A, no pensio
 | 33 500 | 40 050 | 26 551.00 | 26 549.20 | 0.01 % | 38 592.80 | 38 592.80 | 0.00 % |
 | 67 000 | 80 100 | 47 659.80 | 47 656.20 | 0.01 % | 77 620.90 | 77 620.90 | 0.00 % |
 | 120 000 | 143 500 | 74 399.80 | 74 396.20 | 0.00 % | 138 570.90 | 138 570.90 | 0.00 % |
+
+Second reference: the official HMRC calculators for 2026/27 (PAYE Tax Calculator, National Insurance calculator, CA38 monthly table A). The statutory pension is added by hand in the same way.
+
+| Gross (GBP) | Expected net | Obtained net | Gap | Expected cost | Obtained cost | Gap |
+|---|---|---|---|---|---|---|
+| 37 500 | 29 271.00 | 29 269.20 | 0.01 % | 43 315.80 | 43 312.80 | 0.01 % |
+| 56 000 | 41 279.80 | 41 276.20 | 0.01 % | 64 970.90 | 64 970.90 | 0.00 % |
+| 93 500 | 63 029.80 | 63 026.20 | 0.01 % | 108 095.30 | 108 095.90 | 0.00 % |
 
 The small net gaps come from the 12 579 vs 12 570 allowance (see above). The income tax and NI figures of the calculator were also recomputed by hand from the HMRC rates and agree.
 
@@ -59,14 +68,18 @@ Exchange rate: ECB euro reference rate of 18 December 2026, 1 EUR = 0.83648 GBP 
 
 - HMRC, Rates and thresholds for employers 2026 to 2027: https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027
 - GOV.UK, Income tax on income over 100 000 (allowance taper): https://www.gov.uk/income-tax-rates/income-over-100000
-- DWP, Review of the automatic enrolment earnings trigger and qualifying earnings band for 2026/27: https://www.gov.uk/government/publications/review-of-the-automatic-enrolment-earnings-trigger-and-qualifying-earnings-band-for-202627
+- DWP, Review of the automatic enrolment earnings trigger and qualifying earnings band for 2026/27: https://www.gov.uk/government/publications/review-of-the-automatic-enrolment-earnings-trigger-and-qualifying-earnings-band-for-202627/review-of-the-automatic-enrolment-earnings-trigger-and-qualifying-earnings-band-for-202627
 - The Pensions Regulator, earnings thresholds: https://www.thepensionsregulator.gov.uk/employers/new-employers/im-an-employer-who-has-to-provide-a-pension/declare-your-compliance/ongoing-duties-for-employers/earnings-thresholds
+- GOV.UK, Workplace pensions, what you, your employer and the government pay: https://www.gov.uk/workplace-pensions/what-you-your-employer-and-the-government-pay
+- GOV.UK, Pension tax relief: https://www.gov.uk/tax-on-your-private-pension/pension-tax-relief
+- GOV.UK, Employers' liability insurance: https://www.gov.uk/employers-liability-insurance
+- HMRC, PAYE Tax Calculator 2026/27: https://www.tax.service.gov.uk/estimate-paye-take-home-pay
+- HMRC, National Insurance calculator 2026/27: https://www.tax.service.gov.uk/guidance/work-out-employer-employee-national-insurance-contributions
 - ECB, euro reference rates, GBP: https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/eurofxref-graph-gbp.en.html
 - Reference calculator: https://listentotaxman.com/
 
 ## Not verified
 
 - The Employment Allowance amount (10 500 GBP) comes from the HMRC 2026/27 page; whether this particular company is eligible is not checked.
-- The 3 %/5 % minimum split and relief at source as the most common method: from general Pensions Regulator guidance, not from a 2026/27 document.
-- The 2026/27 auto-enrolment figures come from the DWP review title and search summaries; the TPR page itself was not read in full.
+- Relief at source as the most common method. The 3 %/5 % minimum split was read on GOV.UK.
 - The 25 % single-person council tax discount quoted in the caveats was not checked in this work.

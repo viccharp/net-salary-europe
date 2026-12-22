@@ -100,7 +100,7 @@
     ],
     caveats: [
       "Collective agreements often add employer costs (prévoyance, extra training levy) not counted here",
-      "Net excludes the 2027 indexation of the tax barème (about +2 %), not yet in force on 2026-12-21",
+      "Net uses the tax scale of the 2026 finance law. According to the press, a 2027 scale with brackets about 2.2 % higher was adopted; its promulgation was not confirmed on 2026-12-21. With the 2027 scale, net would be about 60 to 150 EUR a year higher between 25 000 and 100 000 EUR gross",
       "Accident-at-work rate varies by sector (office work is often near 0.6-1 %)",
       "Employer cost jumps by about 2 % of pay when gross reaches 3 Smic (about 65 600 EUR/year): the RGDU stops there",
       "No meal vouchers or transport refund (50 % of the Navigo pass is mandatory if the employee uses public transport)"

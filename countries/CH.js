@@ -28,13 +28,13 @@
   // Grundtarif, contribution band CHF 150 000-200 000 (assumed firm: 20 staff, payroll about CHF 1.5-1.9 M).
   var AHV_ADMIN_RATE_ON_CONTRIB = 0.01;
   // BVG legal minimum 2026: entry threshold, coordination deduction, upper limit, minimum coordinated salary.
-  // Swissmem / PwC 2026; Canton of Zurich HR handbook (26 460 / 22 680).
+  // BSV, "Wichtige Masszahlen im Bereich der beruflichen Vorsorge 2026"; Canton of Zurich HR handbook (26 460 / 22 680).
   var BVG_ENTRY_THRESHOLD = 22680;
   var BVG_COORDINATION = 26460;
   var BVG_UPPER_LIMIT = 90720;
   var BVG_MIN_COORDINATED = 3780;
   // Age credit for ages 25-34: 7 % of coordinated salary (BVG art. 16). Employer pays at least half (BVG art. 66).
-  // Risk and admin premiums are left out, as in the ESTV calculator.
+  // Risk and admin premiums are left out, as in the ESTV calculator. The security fund levy (0.11 %) is left out too.
   var BVG_AGE_CREDIT_25_34 = 0.07;
   var BVG_EMPLOYER_SHARE = 0.5;
 
@@ -55,6 +55,7 @@
   ];
   var FED_FLAT_FROM = 794000;   // from 794 000: 11.5 % of the whole income
   var FED_FLAT_RATE = 0.115;
+  var FED_MIN_TAX = 25;   // DBG art. 36 al. 3: amounts below CHF 25 are not levied (same circular)
   // Federal deductions 2026 (same circular): other professional expenses 3 % of net salary, min 2 000, max 4 000.
   var FED_PROF_RATE = 0.03, FED_PROF_MIN = 2000, FED_PROF_MAX = 4000;
   // Insurance premiums deduction (art. 33 al. 1 let. g): single with pillar 2/3a 1 800, without 2 700.
@@ -85,7 +86,8 @@
     if (income >= FED_FLAT_FROM) return FED_FLAT_RATE * income;
     var row = FED_TARIFF[0];
     for (var i = 0; i < FED_TARIFF.length; i++) if (income >= FED_TARIFF[i][0]) row = FED_TARIFF[i];
-    return row[1] + (income - row[0]) * row[2] / 100;
+    var t = row[1] + (income - row[0]) * row[2] / 100;
+    return t < FED_MIN_TAX ? 0 : t;
   }
 
   function zhSimpleTax(income) {
@@ -109,7 +111,7 @@
     confidence: "medium",
     assumptions: [
       "Swiss citizen or C permit: tax assessed (not withheld), no church tax",
-      "Pension (BVG) at the legal minimum: 7 % of coordinated salary, half each; risk premiums left out",
+      "Pension (BVG) at the legal minimum: 7 % of coordinated salary, half each; risk premiums and the security fund levy (0.11 %) left out",
       "Non-occupational accident 0.4 % (ESTV calculator value); occupational accident 0.12 %",
       "Family fund 1.025 % (FAK Kanton Zürich) + vocational fund 0.1 %, firm with 20 staff",
       "Only flat professional expenses and the flat insurance deduction; no commuting or meal deduction"
@@ -118,7 +120,8 @@
       "Mandatory basic health insurance is paid privately: about CHF 5 500-6 000 per year for an adult in Zurich city (CHF 300 deductible); not deducted here",
       "Real pension plans often go beyond the legal minimum and add risk premiums (often 1-2 % of coordinated salary)",
       "Commuting (public transport pass) and meal deductions would lower the tax slightly",
-      "Wealth tax, church tax and voluntary pillar 3a are not modelled"
+      "Wealth tax, church tax and voluntary pillar 3a are not modelled",
+      "Accident insurance uses office rates (0.52 % for both parts). The average over all sectors is about 1.6 % of insured payroll, so net is lower and employer cost higher in riskier jobs"
     ],
     sources: [
       { label: "ESTV, Rundschreiben 2-215-D-2025: kalte Progression, Tarif und Abzüge 2026", url: "https://www.estv.admin.ch/dam/de/sd-web/vFK3ntWLQ4s4/2-215-D-2025-d.pdf" },
@@ -126,7 +129,7 @@
       { label: "ESTV, Steuerrechner (2026, 8001 Zürich)", url: "https://swisstaxcalculator.estv.admin.ch/#/calculator/income-wealth-tax" },
       { label: "Kanton Zürich, Handbuch Personalrecht: Beiträge an die Sozialversicherungen ab 1.1.2026", url: "https://www.zh.ch/de/arbeiten-beim-kanton/fuer-hr-profis/handbuch-personalrecht/definition/lohn/lohnabzuege/beitraege-an-die-sozialversicherungen.html" },
       { label: "SVA Zürich, Merkblatt Verwaltungskostenbeiträge ab 2026", url: "https://svazurich.ch/content/dam/sva-dokumente/2000_ak/2800_vb/2800_vb1_verwaltungskostenbeitraege_ab_2026.pdf" },
-      { label: "Swissmem, Sozialversicherungsbeiträge 2026", url: "https://www.swissmem.ch/de/wissen/personalwesen/arbeitsrecht/sozialversicherungsbeitraege-2026.html" },
+      { label: "BSV, Wichtige Masszahlen im Bereich der beruflichen Vorsorge 2026", url: "https://www.bsv.admin.ch/dam/de/sd-web/GZplHByBJoFc/Internet_Masszahlenarticles_25_26_d.pdf" },
       { label: "ECB euro foreign exchange reference rates, 18.12.2026", url: "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html" }
     ],
     compute: function (grossAnnual) {
@@ -201,8 +204,8 @@
         source: "ESTV Steuerrechner 2026: contributions 4770+990+360+2224, tax 9889" },
       { grossAnnual: 100000, expectedNetAnnual: 78520, expectedEmployerCostAnnual: null, tolerance: 0.01,
         source: "ESTV Steuerrechner 2026: contributions 5300+1100+400+2574, tax 12106 (ESTV adds 3.5 % pension on salary above 90 720)" },
-      { grossAnnual: 150000, expectedNetAnnual: 111275, expectedEmployerCostAnnual: null, tolerance: 0.015,
-        source: "ESTV Steuerrechner 2026: contributions 7950+1630+593+4324, tax 24228 (ESTV adds 3.5 % pension above 90 720; module uses legal minimum, gap about +1.3 %)" }
+      { grossAnnual: 168193, expectedNetAnnual: 124504, expectedEmployerCostAnnual: null, tolerance: 0.005,
+        source: "ESTV Steuerrechner 2026, taxable income mode (canton 147 907, federal 149 007): tax 30 303; contributions at the legal minimum 13 386" }
     ]
   };
 })(typeof window !== "undefined" ? window : globalThis);

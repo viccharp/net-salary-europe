@@ -16,6 +16,7 @@
   var PERSONAL_CREDIT = 869898;
   // Per-person levies charged at assessment when the income tax base exceeds the threshold.
   // Skatturinn "Helstu tölur og prósentur 2026": útvarpsgjald 22 200, framkvæmdasjóður aldraðra 14 614, threshold 2 617 618.
+  // These are the amounts of the 2026 assessment (2025 income). The 2027 amounts, for 2026 income, were not found.
   var BROADCAST_FEE = 22200;
   var ELDERLY_FUND_FEE = 14614;
   var LEVY_THRESHOLD = 2617618;
@@ -52,18 +53,19 @@
     assumptions: [
       "Final tax at assessment: Reykjavík municipal rate 14.97 % instead of the 14.94 % average used in withholding",
       "Pension at the statutory minimum 15.5 %: employee 4 % (deductible), employer 11.5 %",
-      "Includes the per-person broadcasting fee and elderly fund levy (ISK 36 814 together, 2026 amounts)",
+      "Includes the per-person broadcasting fee and elderly fund levy (ISK 36 814 together, amounts of the 2026 assessment; the 2027 amounts for 2026 income are not known here)",
       "Employer: payroll tax 6.35 % on salary plus employer pension, rehabilitation fund 0.10 %"
     ],
     caveats: [
       "Union dues (typically about 0.7-1 % of pay, employee) are not included",
-      "Union sickness, holiday-home and training funds (about 1.3-1.6 % of pay, employer) are left out: Act 55/1980 makes them compulsory, but the rates come from collective agreements",
+      "Employer payments to union funds are left out, about 1.55 % of pay: sickness fund 1 % (reported as a legal minimum, Act 19/1979, legal text not read), holiday fund 0.25 % and training fund 0.30 % (rates from collective agreements)",
       "Voluntary supplementary pension (séreign, 2-4 % + 2 % employer match) is common but not mandatory",
       "Crossing the levy threshold (tax base ISK 2.62 M) lowers net pay by ISK 36 814 at once"
     ],
     sources: [
       { label: "Skatturinn, Helstu tölur og prósentur 2026", url: "https://www.skatturinn.is/einstaklingar/helstutolur/2026/helstu-tolur-og-prosentur-2026" },
       { label: "Stjórnarráðið, Breytingar á staðgreiðslu um áramótin (22.12.2025)", url: "https://www.stjornarradid.is/efst-a-baugi/frettir/stok-frett/2025/12/22/Breytingar-a-stadgreidslu-um-aramotin/" },
+      { label: "Stjórnarráðið, Lífeyrissjóðir (minimum pension contribution 15.5 % of wages)", url: "https://www.stjornarradid.is/verkefni/almannatryggingar-og-lifeyrir/lifeyrismal/lifeyrissjodir/" },
       { label: "Skatturinn, Reiknivél staðgreiðslu (2026)", url: "https://www.skatturinn.is/einstaklingar/reiknivelar/reiknivel-stadgreidslu/" },
       { label: "Skatturinn, Tryggingagjald", url: "https://www.skatturinn.is/atvinnurekstur/skattar-og-gjold/tryggingagjald/" },
       { label: "Reykjavíkurborg, Rekstraruppgjör A-hluta janúar-mars 2026 (útsvar 14.97 %)", url: "https://reykjavik.is/sites/default/files/2026-06/Rekstraruppgj%C3%B6r%20Reykjav%C3%ADkurborgar%20A-hluti%20jan%C3%BAar%20-%20mars%202026.pdf" },

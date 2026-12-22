@@ -6,7 +6,9 @@
 
   // ---------- INPS contribution base ----------
   // Annual ceiling of the contribution base for workers first insured after 31/12/1995 (art. 2 c.18 L. 335/1995).
-  // 2026 value: INPS circolare n. 6 of 30/01/2026 (reported by informazionefiscale.it). A 30-year-old is in this regime.
+  // 2026 value: INPS circolare n. 6 of 30/01/2026. A 30-year-old is in this regime.
+  // Only the pension part (IVS and the extra 1 %) stops at the ceiling. The minor contributions stay due above it
+  // (INPS messaggio 5062/2020, which does not list them: here all the lines other than IVS).
   var INPS_MASSIMALE = 122295;
   // Threshold of the "prima fascia di retribuzione pensionabile" for the extra 1 % employee contribution
   // (art. 3-ter DL 384/1992). 2026: 56 224 EUR/year (4 685 EUR/month), INPS circolare n. 6/2026.
@@ -116,7 +118,7 @@
     confidence: "medium",
     assumptions: [
       "Commerce/services employer, 20 employees, impiegato, permanent contract, 14 monthly payments inside the annual gross",
-      "Employee INPS 9.19 % + CIGS 0.30 % + FIS 0.27 % (+1 % above 56 224); ceiling 122 295 (insured after 1995)",
+      "Employee INPS 9.19 % + CIGS 0.30 % + FIS 0.27 % (+1 % above 56 224); pension part capped at 122 295 (insured after 1995)",
       "IRPEF 2026 (23/33/43 %), work credit, 2025 cuneo measures, Lazio and Rome surcharges on 2026 income",
       "Employer INPS 30.11 % (commerce, 16-50 staff) + INAIL 0.4 % (average) + TFR 6.91 %",
       "TFR (severance accrual) counted in employer cost, not in net pay"
@@ -131,10 +133,10 @@
     sources: [
       { label: "Agenzia delle Entrate, Aliquote e calcolo dell'Irpef (2026 brackets)", url: "https://www.agenziaentrate.gov.it/portale/imposta-sul-reddito-delle-persone-fisiche-irpef-/aliquote-e-calcolo-dell-irpef" },
       { label: "Legge 30/12/2025 n. 199 (Bilancio 2026), Normattiva", url: "https://www.normattiva.it/eli/stato/LEGGE/2025/12/30/199/CONSOLIDATED" },
-      { label: "Agenzia delle Entrate circ. 4/E of 16/05/2025 (cuneo measures), summary", url: "https://edotto.com/articolo/circolare-42025-entrate-su-somma-integrativa-e-ulteriore-detrazione-per-i-lavoratori-dipendenti" },
+      { label: "Legge 207/2024, art. 1 c. 4-6 (cuneo measures), Normattiva", url: "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2024-12-30;207~art1!vig=2026-06-01" },
       { label: "MEF Dipartimento Finanze, addizionale regionale Lazio 2026", url: "https://www1.finanze.gov.it/finanze2/dipartimentopolitichefiscali/fiscalitalocale/addregirpef/addregirpef.php?reg=08&anno=2026" },
       { label: "MEF Dipartimento Finanze, addizionale comunale Roma (H501)", url: "https://www1.finanze.gov.it/finanze2/dipartimentopolitichefiscali/fiscalitalocale/nuova_addcomirpef/risultato.htm?anno=9999&cc=H501" },
-      { label: "INPS circ. 6/2026 values (massimale, 1 % threshold), via Informazione Fiscale", url: "https://www.informazionefiscale.it/contributi-INPS-2026-dipendenti-istruzioni-calcolo-importo" },
+      { label: "INPS, circolare 6 of 30/01/2026 (ceiling, 1 % threshold)", url: "https://www.inps.it/content/dam/inps-site/it/scorporati/circolari-e-messaggi/2026/01/Circolare_15151/Allegati/16546_Circolare-numero-6-del-30-01-2026.pdf" },
       { label: "Kitech, aliquote contributive commercio fino a 50 dipendenti", url: "https://www.kitech.it/Contributi-previdenziali.aspx?p=4_138" }
     ],
     compute: function (grossAnnual) {
@@ -143,8 +145,8 @@
 
       // Employee contributions
       var eeIvs = EE_IVS * base + EE_IVS_EXTRA * Math.max(0, base - INPS_FASCIA_1PCT);
-      var eeCigs = EE_CIGS * base;
-      var eeFis = EE_FIS * base;
+      var eeCigs = EE_CIGS * g;
+      var eeFis = EE_FIS * g;
       var employeeContributions = eeIvs + eeCigs + eeFis;
 
       // IRPEF
@@ -183,7 +185,7 @@
       var incomeTax = irpefNetta + addReg + addCom - cuneoSum - ti; // refundable items reduce the tax
 
       // Employer
-      var erInps = (ER_IVS + ER_MALATTIA + ER_MATERNITA + ER_CUAF + ER_NASPI + ER_FORMAZIONE + ER_FGTFR + ER_CIGS + ER_FIS) * base;
+      var erInps = ER_IVS * base + (ER_MALATTIA + ER_MATERNITA + ER_CUAF + ER_NASPI + ER_FORMAZIONE + ER_FGTFR + ER_CIGS + ER_FIS) * g;
       var erInail = ER_INAIL * g;
       var tfr = g / TFR_DIVISOR - TFR_INPS_RECOVERY * base;
       var employerContributions = erInps + erInail + tfr;
